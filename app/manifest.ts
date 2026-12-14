@@ -2,9 +2,9 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "iPod",
-    short_name: "iPod",
-    description: "An iPod Classic built for the web.",
+    name: "mePod",
+    short_name: "mePod",
+    description: "A retro click-wheel music player built for the web.",
     start_url: "/ipod",
     display: "fullscreen",
     orientation: "portrait",
@@ -12,24 +12,13 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#000000",
     icons: [
       {
-        src: "/ipod/android-chrome-192x192.png",
-        sizes: "192x192",
+        src: "/ipod/mepod-logo.png",
+        sizes: "500x500",
         type: "image/png",
       },
       {
-        src: "/ipod/android-chrome-192x192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "/ipod/android-chrome-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
-      {
-        src: "/ipod/android-chrome-512x512.png",
-        sizes: "512x512",
+        src: "/ipod/mepod-logo.png",
+        sizes: "500x500",
         type: "image/png",
         purpose: "maskable",
       },

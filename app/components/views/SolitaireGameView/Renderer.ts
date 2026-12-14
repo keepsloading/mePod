@@ -57,7 +57,7 @@ export class Renderer {
   } | null = null;
   private recycleIcon: HTMLImageElement | null = null;
   private handCursor: HTMLImageElement | null = null;
-  private appleLogo: HTMLImageElement | null = null;
+  private brandLogo: HTMLImageElement | null = null;
   private suitImages: Record<string, HTMLImageElement> = {};
 
   constructor(
@@ -100,9 +100,11 @@ export class Renderer {
       });
     }
 
-    this.loadColoredSvg("/ipod/apple.svg", "#FFFFFF", (img) => {
-      this.appleLogo = img;
-    });
+    const brandImg = new Image();
+    brandImg.onload = () => {
+      this.brandLogo = brandImg;
+    };
+    brandImg.src = "/ipod/mepod-logo.png";
   }
 
   private loadColoredSvg(
@@ -676,14 +678,13 @@ export class Renderer {
     }
     ctx.restore();
 
-    // Apple logo centered (814x1000 aspect ratio)
-    if (this.appleLogo) {
-      const logoH = ih * 0.34;
-      const logoW = logoH * (814 / 1000);
-      const lx = x + (l.cardWidth - logoW) / 2;
-      const ly = y + (l.cardHeight - logoH) / 2;
-      ctx.globalAlpha = 0.3;
-      ctx.drawImage(this.appleLogo, lx, ly, logoW, logoH);
+    // mePod logo centered (1:1 aspect ratio)
+    if (this.brandLogo) {
+      const logoSize = Math.min(iw, ih) * 0.45;
+      const lx = x + (l.cardWidth - logoSize) / 2;
+      const ly = y + (l.cardHeight - logoSize) / 2;
+      ctx.globalAlpha = 0.4;
+      ctx.drawImage(this.brandLogo, lx, ly, logoSize, logoSize);
       ctx.globalAlpha = 1;
     }
   }

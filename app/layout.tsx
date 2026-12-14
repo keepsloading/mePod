@@ -3,42 +3,41 @@ import StyledComponentsRegistry from "@/lib/registry";
 import { SerwistProvider } from "@/lib/serwist-provider";
 import { Metadata, Viewport } from "next";
 
-const appleTouchIconUrl = `${getRootAppUrl()}/ipod/apple-touch-icon.png`;
-const faviconUrl = `${getRootAppUrl()}/ipod/ipod_favicon.png`;
+const logoIconUrl = `${getRootAppUrl()}/ipod/mepod-logo.png`;
 
 export const metadata: Metadata = {
-  title: "iPod",
-  description: "An iPod Classic built for the web.",
+  title: "mePod",
+  description: "A retro click-wheel music player built for the web.",
   metadataBase: new URL(getRootAppUrl()),
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "iPod",
+    title: "mePod",
   },
   openGraph: {
-    url: "http://tannerv.com/ipod",
-    title: "iPod",
-    description: "An iPod Classic built for the web.",
+    url: `${getRootAppUrl()}/ipod`,
+    title: "mePod",
+    description: "A retro click-wheel music player built for the web.",
     type: "website",
     images: [
       {
-        url: "https://user-images.githubusercontent.com/21055469/71636084-6081a800-2be0-11ea-98ee-9599a3396c84.png",
-        width: 1200,
-        height: 630,
-        alt: "iPod",
+        url: logoIconUrl,
+        width: 500,
+        height: 500,
+        alt: "mePod",
       },
     ],
   },
   icons: [
     {
       rel: "apple-touch-icon",
-      sizes: "180x180",
-      url: appleTouchIconUrl,
+      sizes: "500x500",
+      url: logoIconUrl,
     },
     {
       rel: "icon",
       type: "image/png",
-      url: faviconUrl,
+      url: logoIconUrl,
     },
   ],
 };

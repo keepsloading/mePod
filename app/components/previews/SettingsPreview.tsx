@@ -16,7 +16,7 @@ const Container = styled(motion.div)`
 const Image = styled.img`
   height: 7.75em;
   width: 7.75em;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 18px;
   flex-shrink: 0;
   margin: ${Unit.XS};
@@ -31,8 +31,8 @@ const Text = styled.h3`
 const SettingsPreview = () => {
   return (
     <Container>
-      <Image alt="iPod" src={`${APP_URL}/ipod_settings_icon.png`} />
-      <Text>iPod</Text>
+      <Image alt="mePod" src={`${APP_URL}/mepod-logo.png`} />
+      <Text>mePod</Text>
     </Container>
   );
 };

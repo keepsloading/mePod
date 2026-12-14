@@ -93,6 +93,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   const isPlayingRef = useRef(false);
   isPlayingRef.current = playbackInfo.isPlaying;
   const wasPlayingBeforeHiddenRef = useRef(false);
+  const userPausedAtRef = useRef(0);
   const keepAliveAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const startKeepAliveAudio = useCallback(() => {
@@ -154,6 +155,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     ) => {
       const song = songs[index];
       if (!song) return;
+      userPausedAtRef.current = 0;
       startKeepAliveAudio();
       youtubeStartedAt.current = Date.now();
       setNowPlayingItem({
@@ -265,6 +267,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   }, [syncQueueState]);
 
   const pause = useCallback(async () => {
+    userPausedAtRef.current = Date.now();
     stopKeepAliveAudio();
     sendYoutubeCommand("pauseVideo");
     youtubeStartedAt.current = undefined;
@@ -283,9 +286,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     const currentlyPlaying = isPlayingRef.current;
     sendYoutubeCommand(currentlyPlaying ? "pauseVideo" : "playVideo");
     if (currentlyPlaying) {
+      userPausedAtRef.current = Date.now();
       stopKeepAliveAudio();
       youtubeStartedAt.current = undefined;
     } else {
+      userPausedAtRef.current = 0;
       startKeepAliveAudio();
       youtubeStartedAt.current = Date.now();
     }
@@ -518,7 +523,13 @@ export const AudioPlayerProvider = ({ children }: Props) => {
             playerState?: number;
           };
           setPlaybackInfo((prev) => {
+            const recentlyPausedByUser =
+              userPausedAtRef.current > 0 &&
+              Date.now() - userPausedAtRef.current < 1000;
             const playbackProgressed =
+              !recentlyPausedByUser &&
+              info.playerState !== 2 &&
+              info.playerState !== 0 &&
               typeof info.currentTime === "number" &&
               info.currentTime > prev.currentTime + 0.02;
             const nextDuration =
@@ -535,9 +546,10 @@ export const AudioPlayerProvider = ({ children }: Props) => {
               info.playerState === 2 &&
               wasPlayingBeforeHiddenRef.current &&
               document.visibilityState === "hidden";
+            const ignoreStalePlay = recentlyPausedByUser && info.playerState === 1;
             const nextIsPlaying = playbackProgressed
               ? true
-              : staleBackgroundPause
+              : staleBackgroundPause || ignoreStalePlay
               ? prev.isPlaying
               : info.playerState === 1
                 ? true
@@ -546,7 +558,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
                   : prev.isPlaying;
             const nextIsPaused = playbackProgressed
               ? false
-              : staleBackgroundPause
+              : staleBackgroundPause || ignoreStalePlay
               ? prev.isPaused
               : info.playerState === 2
                 ? true
@@ -590,12 +602,16 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         }
         if (data?.event === "onStateChange") {
           const state = Number(data.info);
+          const recentlyPausedByUser =
+            userPausedAtRef.current > 0 &&
+            Date.now() - userPausedAtRef.current < 1000;
           const staleBackgroundPause =
             state === 2 &&
             wasPlayingBeforeHiddenRef.current &&
             document.visibilityState === "hidden";
           if (
             !staleBackgroundPause &&
+            !(recentlyPausedByUser && state === 1) &&
             (state === 1 || state === 2 || state === 3 || state === 0)
           ) {
             setPlaybackInfo((previous) => ({

@@ -88,7 +88,7 @@ export const HomeView = Object.assign(HomeViewComponent, {
   viewConfig: defineView({
     component: HomeViewComponent,
     type: "split",
-    title: "iPod",
+    title: "mePod",
     isSplitScreen: true,
   }),
 });
