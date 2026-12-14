@@ -24,7 +24,7 @@ const nextConfig = {
       {
         source: "/.well-known/assetlinks.json",
         destination:
-          "https://ipod-classic.aceso-6c492cb62d.workers.dev/ipod/api/assetlinks",
+          "https://play.mepod.workers.dev/ipod/api/assetlinks",
         basePath: false,
       },
     ];

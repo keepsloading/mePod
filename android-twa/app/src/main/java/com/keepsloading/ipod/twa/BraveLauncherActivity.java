@@ -20,7 +20,7 @@ import java.util.List;
 
 public class BraveLauncherActivity extends Activity {
     private static final String DEFAULT_URL =
-        "https://ipod-classic.aceso-6c492cb62d.workers.dev/ipod";
+        "https://play.mepod.workers.dev/ipod";
 
     private static final List<String> BRAVE_PACKAGES = Arrays.asList(
         "com.brave.browser",

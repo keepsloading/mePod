@@ -8,7 +8,9 @@ export const getRootAppUrl = () => {
   const isDev = process.env.NODE_ENV === "development";
 
   const protocol = isDev ? "http" : "https";
-  const rootUrl = isDev ? `127.0.0.1:3000` : process.env.SITE_URL;
+  const rootUrl = isDev
+    ? `127.0.0.1:3000`
+    : (process.env.SITE_URL || "play.mepod.workers.dev");
 
   return `${protocol}://${rootUrl}`;
 };

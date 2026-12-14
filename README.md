@@ -1,49 +1,20 @@
-<div align="center">
-
 # mePod
 
-**A retro click-wheel music player for the web, powered by YouTube Music.**
+![mePod Demo](./public/mepod-demo.gif)
 
-**[Try it live](https://ipod-classic.aceso-6c492cb62d.workers.dev/ipod)**
+A retro click-wheel music player for the web powered by YouTube Music. **[Try it live](https://play.mepod.workers.dev/ipod)**
 
-![mePod demo](./public/mepod-demo.gif)
+## How to Use
 
-</div>
-
----
+- **ClickWheel / Keyboard:** Scroll (`ArrowUp`/`ArrowDown`) to browse, press Center (`Enter`) to select, Menu (`Esc`) to go back, and long-press Center for playback options.
+- **No Sign-In Needed:** Browse Discover, search YouTube Music, play tracks/albums/playlists, and save local Liked Songs.
+- **Google Sign-In (Optional):** Connect YouTube Music for personal playlists, saved artists/albums, Cover Flow, and synced Likes.
 
 ## Features
 
-- **Listen without sign-in:** Browse Discover, search YouTube Music, play tracks/albums/playlists, and save local Liked Songs.
-- **Google Sign-in (optional):** Connect your YouTube account for personal playlists, saved artists/albums, Cover Flow, and synced Likes.
-- **ClickWheel & Keyboard:** Scroll, scrub, long-press for options, hardware media keys, and classic click sound + haptics.
-- **Themes & Games:** Silver, Black, and U2 themes plus Brick and Solitaire.
-
-## Quick Start
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Open `http://127.0.0.1:3000/ipod`.
-
-### Optional Google OAuth (for personal library)
-
-Add to `.dev.vars` (or Cloudflare Worker secrets):
-
-```dotenv
-YOUTUBE_OAUTH_CLIENT_ID=your-client-id
-YOUTUBE_OAUTH_CLIENT_SECRET=your-client-secret
-```
-
-Callback URI: `http://127.0.0.1:3000/ipod/api/youtube-music/callback`
-
-## Deploy
-
-```bash
-pnpm cf-deploy
-```
+- **Classic Themes & Games:** Silver, Black, and U2 Edition themes, plus Brick and Solitaire.
+- **Native Controls:** Hardware media keys, Android/desktop Media Session controls, click-wheel audio SFX, and haptic feedback.
+- **Installable PWA & Android Wrapper:** Works as a fullscreen web app or Brave Trusted Web Activity (`android-twa`).
 
 ## License
 
