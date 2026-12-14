@@ -1,8 +1,12 @@
 # mePod
 
+<div align="center">
+
 ![mePod Demo](./public/mepod-demo.gif)
 
 A retro click-wheel music player for the web powered by YouTube Music. **[Try it live](https://play.mepod.workers.dev)**
+
+</div>
 
 ## How to Use
 
