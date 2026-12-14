@@ -51,18 +51,20 @@ const PlaylistsViewComponent = ({ playlists, inLibrary = true }: Props) => {
     }
   }, [fetchNextPage, isFetchingNextPage]);
 
+  const needsAuth = inLibrary && (!isAuthorized || isOffline);
+
   return (
     <SelectableListView
       viewId="playlists"
-      options={!isAuthorized || isOffline ? [] : options}
-      loading={isAuthorized && !isOffline && isLoading}
+      options={needsAuth ? [] : options}
+      loading={!needsAuth && isLoading}
       loadingNextItems={isFetchingNextPage}
       onNearEndOfList={handleNearEndOfList}
       emptyMessage="No saved playlists"
       emptyContent={
-        !isAuthorized || isOffline
-          ? <AuthPrompt message="Sign in to view your playlists" />
-          : undefined
+        needsAuth ? (
+          <AuthPrompt message="Sign in with Google to view your playlists" />
+        ) : undefined
       }
     />
   );

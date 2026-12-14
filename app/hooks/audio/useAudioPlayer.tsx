@@ -94,6 +94,9 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   isPlayingRef.current = playbackInfo.isPlaying;
   const wasPlayingBeforeHiddenRef = useRef(false);
   const userPausedAtRef = useRef(0);
+  const nowPlayingIdRef = useRef<string | undefined>(undefined);
+  nowPlayingIdRef.current = nowPlayingItem?.id;
+  const isPlayingAdRef = useRef(false);
   const keepAliveAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const startKeepAliveAudio = useCallback(() => {
@@ -156,6 +159,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       const song = songs[index];
       if (!song) return;
       userPausedAtRef.current = 0;
+      isPlayingAdRef.current = false;
       startKeepAliveAudio();
       youtubeStartedAt.current = Date.now();
       setNowPlayingItem({
@@ -175,10 +179,6 @@ export const AudioPlayerProvider = ({ children }: Props) => {
 
   const play = useCallback(
     async (queueOptions: MediaApi.QueueOptions) => {
-      if (!isYoutubeAuthorized) {
-        throw new Error("Unable to play: YouTube Music is not connected");
-      }
-
       const songs = extractSongsFromQueueOptions(queueOptions);
       if (!songs.length) {
         throw new Error("Unable to play: the YouTube Music queue is empty");
@@ -194,7 +194,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         artworkUrl: queueOptions.playlist?.artwork?.url,
       });
     },
-    [isYoutubeAuthorized, playSongAt, syncQueueState]
+    [playSongAt, syncQueueState]
   );
 
   const playNext = useCallback(
@@ -521,23 +521,30 @@ export const AudioPlayerProvider = ({ children }: Props) => {
             currentTime?: number;
             duration?: number;
             playerState?: number;
+            videoData?: { video_id?: string };
           };
+          if (info.videoData?.video_id && nowPlayingIdRef.current) {
+            isPlayingAdRef.current =
+              info.videoData.video_id !== nowPlayingIdRef.current;
+          }
+          const isAd = isPlayingAdRef.current;
           setPlaybackInfo((prev) => {
             const recentlyPausedByUser =
               userPausedAtRef.current > 0 &&
               Date.now() - userPausedAtRef.current < 1000;
             const playbackProgressed =
+              !isAd &&
               !recentlyPausedByUser &&
               info.playerState !== 2 &&
               info.playerState !== 0 &&
               typeof info.currentTime === "number" &&
               info.currentTime > prev.currentTime + 0.02;
             const nextDuration =
-              typeof info.duration === "number" && info.duration > 0
+              !isAd && typeof info.duration === "number" && info.duration > 0
                 ? info.duration
                 : prev.duration;
             const nextTime =
-              typeof info.currentTime === "number"
+              !isAd && typeof info.currentTime === "number"
                 ? info.currentTime
                 : prev.currentTime;
             const boundedTime =
@@ -590,7 +597,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
               isLoading: nextIsLoading,
             };
           });
-          if (info.playerState === 0) {
+          if (info.playerState === 0 && !isAd) {
             if (repeatMode === "one") {
               void seekToTime(0);
               sendYoutubeCommand("playVideo");
@@ -713,13 +720,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     togglePlayPause,
   ]);
 
-  // Initialize volume when YouTube Music is authorized
+  // Initialize volume from localStorage
   useEffect(() => {
-    if (isYoutubeAuthorized) {
-      const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY) ?? "0.5");
-      handleChangeVolume(savedVolume);
-    }
-  }, [handleChangeVolume, isYoutubeAuthorized]);
+    const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY) ?? "0.5");
+    handleChangeVolume(savedVolume);
+  }, [handleChangeVolume]);
 
   return (
     <AudioPlayerContext.Provider

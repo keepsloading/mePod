@@ -86,7 +86,7 @@ export const useFetchAlbum = (
     queryKey: [service, "album", { id: options.id }],
     queryFn: () => fetcher.fetchAlbum(options.id, options.inLibrary),
     staleTime: STALE_TIME.detail,
-    enabled: enabled && !options.lazy,
+    enabled: (!options.inLibrary || enabled) && !options.lazy,
   });
 };
 
@@ -129,7 +129,7 @@ export const useFetchArtistAlbums = (
     queryKey: [service, "artistAlbums", { id: options.id }],
     queryFn: () => fetcher.fetchArtistAlbums(options.id, options.inLibrary),
     staleTime: STALE_TIME.detail,
-    enabled: enabled && !options.lazy,
+    enabled: (!options.inLibrary || enabled) && !options.lazy,
   });
 };
 
@@ -156,19 +156,19 @@ export const useFetchPlaylist = (
     queryKey: [service, "playlist", { id: options.id }],
     queryFn: () => fetcher.fetchPlaylist(options.id, options.inLibrary),
     staleTime: STALE_TIME.detail,
-    enabled: enabled && !options.lazy,
+    enabled: (!options.inLibrary || enabled) && !options.lazy,
   });
 };
 
 export const useFetchSearchResults = (
   options: CommonFetcherProps & SearchFetcherProps
 ) => {
-  const { fetcher, service, enabled } = useResolvedFetcher();
+  const { fetcher, service } = useResolvedFetcher();
 
   return useQuery({
     queryKey: [service, "search", { query: options.query }],
     queryFn: () => fetcher.fetchSearchResults(options.query),
     staleTime: STALE_TIME.search,
-    enabled: enabled && !options.lazy,
+    enabled: !options.lazy,
   });
 };

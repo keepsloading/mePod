@@ -774,7 +774,19 @@ export async function GET(request: NextRequest) {
   }
 
   const tokens = readJsonCookie<StoredTokens>(tokenCookie);
-  if (!isValidStoredTokens(tokens) || !tokens) {
+  const hasValidTokens = isValidStoredTokens(tokens) && Boolean(tokens);
+  const playlistIdParam = request.nextUrl.searchParams.get("id");
+  const isPublicAction =
+    action === "search" ||
+    action === "upnext" ||
+    action === "discover" ||
+    action === "album" ||
+    action === "artist" ||
+    (action === "playlist" &&
+      playlistIdParam !== "LL" &&
+      playlistIdParam !== "LM");
+
+  if (!hasValidTokens && !isPublicAction) {
     return apiError("Connect your YouTube account to continue.", 401);
   }
 
@@ -782,6 +794,9 @@ export async function GET(request: NextRequest) {
     let getUpdatedTokens: (() => StoredTokens | undefined) | undefined;
     let cachedClient: Innertube | undefined;
     const getAuthClient = async () => {
+      if (!hasValidTokens || !tokens) {
+        throw new Error("Connect your YouTube account to continue.");
+      }
       if (isDataApiTokens(tokens)) {
         throw new Error("Data API token in use");
       }
@@ -793,7 +808,9 @@ export async function GET(request: NextRequest) {
       return cachedClient;
     };
     const getDataApiBearer = async (): Promise<string | undefined> => {
-      if (!isDataApiTokens(tokens)) return undefined;
+      if (!hasValidTokens || !tokens || !isDataApiTokens(tokens)) {
+        return undefined;
+      }
       const { accessToken, updatedTokens } = await getValidDataApiToken(tokens);
       if (updatedTokens) {
         getUpdatedTokens = () => updatedTokens;

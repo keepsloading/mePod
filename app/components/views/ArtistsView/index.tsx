@@ -58,18 +58,20 @@ const ArtistsViewComponent = ({
     }
   }, [fetchNextPage, isFetchingNextPage]);
 
+  const needsAuth = inLibrary && (!isAuthorized || isOffline);
+
   return (
     <SelectableListView
       viewId="artists"
-      options={!isAuthorized || isOffline ? [] : options}
-      loading={isAuthorized && !isOffline && isLoading}
+      options={needsAuth ? [] : options}
+      loading={!needsAuth && isLoading}
       loadingNextItems={isFetchingNextPage}
       onNearEndOfList={handleNearEndOfList}
       emptyMessage="No saved artists"
       emptyContent={
-        !isAuthorized || isOffline
-          ? <AuthPrompt message="Sign in to view your artists" />
-          : undefined
+        needsAuth ? (
+          <AuthPrompt message="Sign in with Google to view your saved artists" />
+        ) : undefined
       }
     />
   );

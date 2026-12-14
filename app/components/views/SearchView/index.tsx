@@ -2,17 +2,15 @@ import React, { useCallback, useMemo, useState } from "react";
 
 import { defineView } from "@/components/views/defineView";
 import { SplitScreenPreview } from "@/components/previews";
-import AuthPrompt from "@/components/AuthPrompt";
 import { getConditionalOption } from "@/components/SelectableList";
 import { SelectableListOption } from "@/components/SelectableList";
 import SelectableListView from "@/components/SelectableListView";
-import { useEffectOnce, useKeyboardInput, useSettings } from "@/hooks";
+import { useEffectOnce, useKeyboardInput } from "@/hooks";
 import { useFetchSearchResults } from "@/hooks/utils/useDataFetcher";
 import { APP_URL } from "@/utils/constants/api";
 import { pluralize } from "@/utils/strings";
 
 const SearchViewComponent = () => {
-  const { isAuthorized } = useSettings();
   const [searchTerm, setSearchTerm] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
 
@@ -122,20 +120,15 @@ const SearchViewComponent = () => {
   ]);
 
   useEffectOnce(() => {
-    if (isAuthorized) {
-      showKeyboard();
-    }
+    showKeyboard();
   });
 
   return (
     <SelectableListView
       viewId="search"
-      options={isAuthorized ? options : []}
-      loading={isAuthorized && isFetching}
+      options={options}
+      loading={isFetching}
       emptyMessage="No results"
-      emptyContent={
-        !isAuthorized ? <AuthPrompt message="Sign in to search" /> : undefined
-      }
     />
   );
 };

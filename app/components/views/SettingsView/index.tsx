@@ -65,7 +65,7 @@ const SettingsViewComponent = () => {
   const options: SelectableListOption[] = useMemo(
     () => [
       /** Add shuffle mode options */
-      ...getConditionalOption(isAuthorized, {
+      {
         type: "actionSheet",
         label: "Shuffle",
         listOptions: [
@@ -89,9 +89,9 @@ const SettingsViewComponent = () => {
           },
         ],
         preview: SplitScreenPreview.Settings,
-      }),
+      },
       /** Add repeat mode options */
-      ...getConditionalOption(isAuthorized, {
+      {
         type: "actionSheet",
         label: "Repeat",
         listOptions: [
@@ -115,7 +115,7 @@ const SettingsViewComponent = () => {
           },
         ],
         preview: SplitScreenPreview.Settings,
-      }),
+      },
       {
         type: "actionSheet",
         label: "Device theme",
@@ -168,7 +168,7 @@ const SettingsViewComponent = () => {
       }),
       ...getConditionalOption(isYoutubeAuthorized && !isOffline, {
         type: "action",
-        label: "Sign out (YouTube Music)",
+        label: "Sign out (YT Music)",
         onSelect: () => void handleSignOutYoutube(),
         preview: SplitScreenPreview.Service,
       }),

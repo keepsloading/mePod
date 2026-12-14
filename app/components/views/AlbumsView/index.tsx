@@ -49,16 +49,20 @@ const AlbumsViewComponent = ({ albums, inLibrary = true }: Props) => {
     }
   }, [fetchNextPage, isFetchingNextPage]);
 
+  const needsAuth = inLibrary && (!isAuthorized || isOffline);
+
   return (
     <SelectableListView
       viewId="albums"
-      options={!isAuthorized || isOffline ? [] : options}
-      loading={isAuthorized && !isOffline && isLoading}
+      options={needsAuth ? [] : options}
+      loading={!needsAuth && isLoading}
       loadingNextItems={isFetchingNextPage}
       onNearEndOfList={handleNearEndOfList}
       emptyMessage="No albums"
       emptyContent={
-        !isAuthorized || isOffline ? <AuthPrompt /> : undefined
+        needsAuth ? (
+          <AuthPrompt message="Sign in with Google to view your saved albums" />
+        ) : undefined
       }
     />
   );

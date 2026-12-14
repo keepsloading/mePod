@@ -12,14 +12,14 @@ import { useMediaOptions } from "@/hooks/utils/useMediaOptions";
 import * as Utils from "@/utils";
 
 const DiscoverViewComponent = () => {
-  const { isYoutubeAuthorized, service } = useSettings();
+  const { isOffline } = useSettings();
   const { play } = useAudioPlayer();
   const { showPopup, showView } = useViewContext();
   const { getSongOptions } = useMediaOptions();
   const { data, isLoading, error } = useQuery({
     queryKey: ["youtube-music", "discover"],
     queryFn: () => fetchYoutubeMusic<{ songs: MediaApi.Song[] }>("discover"),
-    enabled: isYoutubeAuthorized && service === "youtube",
+    enabled: !isOffline,
     staleTime: 2 * 60 * 1000,
   });
 
@@ -59,22 +59,21 @@ const DiscoverViewComponent = () => {
     ];
   }, [data?.songs, getSongOptions, play, showPopup, showView]);
 
-  const emptyContent =
-    !isYoutubeAuthorized || service !== "youtube" ? (
-      <AuthPrompt message="Connect and select YouTube Music to see your personal mix" />
-    ) : error ? (
-      <AuthPrompt
-        message={
-          error instanceof Error ? error.message : "Could not load your mix"
-        }
-      />
-    ) : undefined;
+  const emptyContent = isOffline ? (
+    <AuthPrompt message="Connect to the internet to browse Discover" />
+  ) : error ? (
+    <AuthPrompt
+      message={
+        error instanceof Error ? error.message : "Could not load Discover"
+      }
+    />
+  ) : undefined;
 
   return (
     <SelectableListView
       viewId="discover"
       options={options}
-      loading={isYoutubeAuthorized && service === "youtube" && isLoading}
+      loading={!isOffline && isLoading}
       emptyMessage="No recommendations available"
       emptyContent={emptyContent}
     />
