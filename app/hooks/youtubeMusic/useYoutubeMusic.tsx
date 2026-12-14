@@ -23,6 +23,7 @@ interface DeviceAuthorization {
 
 interface YouTubeMusicState {
   isAuthorized: boolean;
+  isAuthChecked: boolean;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -63,6 +64,7 @@ export const YouTubeMusicProvider = ({
     setService,
   } = useSettings();
   const { hideView, showPopup } = useViewContext();
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
   const [authorization, setAuthorization] = useState<
     DeviceAuthorization | undefined
   >();
@@ -169,6 +171,9 @@ export const YouTubeMusicProvider = ({
       })
       .catch((error: unknown) => {
         console.error("[youtube-music] Could not check authorization:", error);
+      })
+      .finally(() => {
+        if (active) setIsAuthChecked(true);
       });
     return () => {
       active = false;
@@ -239,7 +244,12 @@ export const YouTubeMusicProvider = ({
 
   return (
     <YouTubeMusicContext.Provider
-      value={{ isAuthorized: isYoutubeAuthorized, signIn, signOut }}
+      value={{
+        isAuthorized: isYoutubeAuthorized,
+        isAuthChecked,
+        signIn,
+        signOut,
+      }}
     >
       {children}
     </YouTubeMusicContext.Provider>

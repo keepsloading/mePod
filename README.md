@@ -1,8 +1,16 @@
+<div align="center">
+
 # mePod
 
-A retro click-wheel music player for the web powered by YouTube Music.
+**A retro click-wheel music player for the web, powered by YouTube Music.**
 
-**[Live Demo](https://ipod-classic.aceso-6c492cb62d.workers.dev/ipod)**
+**[Try it live](https://ipod-classic.aceso-6c492cb62d.workers.dev/ipod)**
+
+![mePod demo](./public/mepod-demo.gif)
+
+</div>
+
+---
 
 ## Features
 
