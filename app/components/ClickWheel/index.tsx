@@ -276,6 +276,32 @@ export const ClickWheel = ({
     lastMouseAngleRef.current = null;
   }, []);
 
+  const wheelDeltaRef = useRef(0);
+
+  const handleWheel = useCallback(
+    (event: React.WheelEvent<HTMLDivElement>) => {
+      const delta =
+        Math.abs(event.deltaY) >= Math.abs(event.deltaX)
+          ? event.deltaY
+          : event.deltaX;
+      if (delta === 0) return;
+
+      if (delta * wheelDeltaRef.current < 0) {
+        wheelDeltaRef.current = 0;
+      }
+      wheelDeltaRef.current += delta;
+
+      if (Math.abs(wheelDeltaRef.current) >= 36) {
+        const direction: ScrollDirection =
+          wheelDeltaRef.current > 0 ? "clockwise" : "counter-clockwise";
+        wheelDeltaRef.current = 0;
+        triggerClickSound();
+        dispatchScrollEvent(direction);
+      }
+    },
+    [triggerClickSound]
+  );
+
   const handlePanEnd = useCallback(() => {
     velocityRef.current = 0;
     lastScrollTimeRef.current = 0;
@@ -404,6 +430,7 @@ export const ClickWheel = ({
       onClick={handlePress}
       onMouseMove={handleMouseMove}
       onMouseLeave={resetMouseAngle}
+      onWheel={handleWheel}
       onPanStart={handlePanStart}
       onPan={handlePan}
       onPanEnd={handlePanEnd}
