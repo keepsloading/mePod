@@ -23,3 +23,7 @@ A retro click-wheel music player for the web powered by YouTube Music. **[Try it
 ## License
 
 MIT. Click wheel sound (`public/sounds/ipod_click.wav`) by Aditya R under the 4-clause BSD License — see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+
+## Credits
+
+mePod builds on [iPod Classic JS](https://github.com/tvillarete/ipod-classic-js), an open-source iPod Classic simulator. This fork adapts the player for YouTube Music and adds its own mePod branding, click sounds, mobile fullscreen and Android navigation, and refinements to Cover Flow and playback controls.
