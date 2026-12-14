@@ -3,7 +3,7 @@ import StyledComponentsRegistry from "@/lib/registry";
 import { SerwistProvider } from "@/lib/serwist-provider";
 import { Metadata, Viewport } from "next";
 
-const logoIconUrl = `${getRootAppUrl()}/ipod/mepod-logo.png`;
+const logoIconUrl = `${getRootAppUrl()}/mepod-logo.png`;
 
 export const metadata: Metadata = {
   title: "mePod",
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     title: "mePod",
   },
   openGraph: {
-    url: `${getRootAppUrl()}/ipod`,
+    url: getRootAppUrl(),
     title: "mePod",
     description: "A retro click-wheel music player built for the web.",
     type: "website",
@@ -31,13 +31,24 @@ export const metadata: Metadata = {
   icons: [
     {
       rel: "apple-touch-icon",
-      sizes: "500x500",
-      url: logoIconUrl,
+      sizes: "180x180",
+      url: `${getRootAppUrl()}/apple-touch-icon.png`,
     },
     {
       rel: "icon",
       type: "image/png",
-      url: logoIconUrl,
+      sizes: "32x32",
+      url: `${getRootAppUrl()}/favicon-32x32.png`,
+    },
+    {
+      rel: "icon",
+      type: "image/png",
+      sizes: "16x16",
+      url: `${getRootAppUrl()}/favicon-16x16.png`,
+    },
+    {
+      rel: "shortcut icon",
+      url: `${getRootAppUrl()}/favicon.ico`,
     },
   ],
 };
@@ -58,7 +69,7 @@ export default function RootLayout({
   return (
     <html>
       <body>
-        <SerwistProvider swUrl="/ipod/sw.js" options={{ scope: "/ipod/" }}>
+        <SerwistProvider swUrl="/sw.js" options={{ scope: "/" }}>
           <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
         </SerwistProvider>
       </body>

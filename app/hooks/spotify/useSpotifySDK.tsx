@@ -50,7 +50,7 @@ export const useSpotifySDK = ({
    */
   const signIn = useCallback(async () => {
     if (!isSpotifyAuthorized) {
-      window.location.href = `/ipod/api/spotify/login`;
+      window.location.href = `/api/spotify/login`;
     } else if (!state.isPlayerConnected) {
       showPopup({
         title: "Spotify Not Supported",

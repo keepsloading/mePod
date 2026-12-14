@@ -76,13 +76,13 @@ export class Renderer {
 
   private loadAssets(): void {
     const recycleImg = new Image();
-    recycleImg.src = "/ipod/recycle.svg";
+    recycleImg.src = "/recycle.svg";
     recycleImg.onload = () => {
       this.recycleIcon = recycleImg;
     };
 
     const handImg = new Image();
-    handImg.src = "/ipod/hand_cursor.svg";
+    handImg.src = "/hand_cursor.svg";
     handImg.onload = () => {
       this.handCursor = handImg;
     };
@@ -95,7 +95,7 @@ export class Renderer {
     };
 
     for (const [suit, { file, color }] of Object.entries(suitFiles)) {
-      this.loadColoredSvg(`/ipod/${file}`, color, (img) => {
+      this.loadColoredSvg(`/${file}`, color, (img) => {
         this.suitImages[suit] = img;
       });
     }
@@ -104,7 +104,7 @@ export class Renderer {
     brandImg.onload = () => {
       this.brandLogo = brandImg;
     };
-    brandImg.src = "/ipod/mepod-logo.png";
+    brandImg.src = "/mepod-logo.png";
   }
 
   private loadColoredSvg(

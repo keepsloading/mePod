@@ -9,14 +9,14 @@ import {
 
 const TOKEN_COOKIE = "ipod-youtube-music-tokens";
 const OAUTH_STATE_COOKIE = "ipod-youtube-oauth-state";
-const COOKIE_PATH = "/ipod";
+const COOKIE_PATH = "/";
 const TOKEN_MAX_AGE = 30 * 24 * 60 * 60;
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
   const error = request.nextUrl.searchParams.get("error");
-  const appRoot = new URL("/ipod", request.nextUrl.origin);
+  const appRoot = new URL("/", request.nextUrl.origin);
 
   if (error || !code || !state) {
     return NextResponse.redirect(appRoot);
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(appRoot);
   }
 
-  const redirectUri = `${request.nextUrl.origin}/ipod/api/youtube-music/callback`;
+  const redirectUri = `${request.nextUrl.origin}/api/youtube-music/callback`;
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },

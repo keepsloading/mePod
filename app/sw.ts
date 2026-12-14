@@ -20,7 +20,7 @@ const serwist = new Serwist({
   navigationPreload: false,
   runtimeCaching: [
     {
-      matcher: /\/ipod\/api\/.*/,
+      matcher: /\/api\/.*/,
       handler: new NetworkOnly(),
     },
     {
@@ -39,7 +39,7 @@ const serwist = new Serwist({
   fallbacks: {
     entries: [
       {
-        url: "/ipod/~offline",
+        url: "/~offline",
         matcher({ request }) {
           return request.destination === "document";
         },

@@ -3,7 +3,7 @@ let clickBuffer: AudioBuffer | null = null;
 let bufferLoadPromise: Promise<void> | null = null;
 let htmlAudioFallback: HTMLAudioElement | null = null;
 
-const CLICK_SOUND_URL = "/ipod/sounds/ipod_click.wav";
+const CLICK_SOUND_URL = "/sounds/ipod_click.wav";
 
 const getAudioContext = (): AudioContext | null => {
   if (typeof window === "undefined") return null;

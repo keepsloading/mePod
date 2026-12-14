@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-export const APP_URL = "/ipod";
+export const APP_URL = "";
 export const API_URL = `${APP_URL}/api`;
 
 export const SPOTIFY_TOKENS_COOKIE_NAME = "ipod-spotify-tokens";

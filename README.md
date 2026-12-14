@@ -2,7 +2,7 @@
 
 ![mePod Demo](./public/mepod-demo.gif)
 
-A retro click-wheel music player for the web powered by YouTube Music. **[Try it live](https://play.mepod.workers.dev/ipod)**
+A retro click-wheel music player for the web powered by YouTube Music. **[Try it live](https://play.mepod.workers.dev)**
 
 ## How to Use
 

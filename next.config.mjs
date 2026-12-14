@@ -10,7 +10,6 @@ const analyzer = withBundleAnalyzer({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
-  basePath: "/ipod",
   turbopack: {},
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   compiler: {
@@ -23,9 +22,7 @@ const nextConfig = {
     return [
       {
         source: "/.well-known/assetlinks.json",
-        destination:
-          "https://play.mepod.workers.dev/ipod/api/assetlinks",
-        basePath: false,
+        destination: "/api/assetlinks",
       },
     ];
   },
