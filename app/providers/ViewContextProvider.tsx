@@ -90,7 +90,7 @@ type ViewContextStateType = [
 export const ViewContext = createContext<ViewContextStateType>([
   {
     viewStack: [],
-    headerTitle: "iPod",
+    headerTitle: "mePod",
     preview: SplitScreenPreview.Music,
   },
   () => {},

@@ -123,8 +123,8 @@ export const AudioPlayerProvider = ({ children }: Props) => {
 
   useEffect(() => {
     document.title = nowPlayingItem?.name
-      ? `${nowPlayingItem.name} | iPod`
-      : "iPod";
+      ? `${nowPlayingItem.name} | mePod`
+      : "mePod";
   }, [nowPlayingItem?.name]);
 
   const syncQueueState = useCallback(
