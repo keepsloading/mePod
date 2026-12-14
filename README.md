@@ -1,29 +1,33 @@
 # mePod
 
-<div align="center">
+A retro click-wheel music player for the web, powered by YouTube Music.
 
-![mePod Demo](./public/mepod-demo.gif)
+![mePod Demo](https://raw.githubusercontent.com/keepsloading/mePod/master/public/mepod-demo.gif)
 
-A retro click-wheel music player for the web powered by YouTube Music. **[Try it live](https://play.mepod.workers.dev)**
+**Links:** [Try it live](https://play.mepod.workers.dev)
 
-</div>
+## Overview
 
-## How to Use
+mePod is a web music player built around the feel of an iPod click wheel. You can use it without signing in, or connect your YouTube Music account for your own library.
 
-- **ClickWheel / Keyboard:** Scroll (`ArrowUp`/`ArrowDown`) to browse, press Center (`Enter`) to select, Menu (`Esc`) to go back, and long-press Center for playback options.
-- **No Sign-In Needed:** Browse Discover, search YouTube Music, play tracks/albums/playlists, and save local Liked Songs.
-- **Google Sign-In (Optional):** Connect YouTube Music for personal playlists, saved artists/albums, Cover Flow, and synced Likes.
+## How it works
+
+- **Click wheel and keyboard:** Scroll with `ArrowUp`/`ArrowDown`, select with the center button (`Enter`), go back with Menu (`Esc`), and long-press the center for playback options.
+- **No sign-in needed:** Browse Discover, search YouTube Music, play tracks, albums and playlists, and save Liked Songs locally.
+- **Google sign-in (optional):** Connect YouTube Music to get your own playlists, saved artists and albums, Cover Flow and synced Likes.
 
 ## Features
 
-- **Classic Themes & Games:** Silver, Black, and U2 Edition themes, plus Brick and Solitaire.
-- **Native Controls:** Hardware media keys, Android/desktop Media Session controls, click-wheel audio SFX, and haptic feedback.
-- **Installable PWA & Android Wrapper:** Works as a fullscreen web app or Brave Trusted Web Activity (`android-twa`).
+- **Themes and games:** Silver, Black and U2 Edition themes, plus Brick and Solitaire.
+- **Native controls:** Hardware media keys, Android and desktop Media Session controls, click-wheel sounds and haptic feedback.
+- **Installable:** Works as a fullscreen web app (PWA) or in a Brave Trusted Web Activity (`android-twa`).
 
-## License
+## Built with
 
-MIT. Click wheel sound (`public/sounds/ipod_click.wav`) by Aditya R under the 4-clause BSD License — see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+YouTube Music and [iPod Classic JS](https://github.com/tvillarete/ipod-classic-js), an open-source iPod Classic simulator.
 
-## Credits
+## Notes
 
-mePod builds on [iPod Classic JS](https://github.com/tvillarete/ipod-classic-js), an open-source iPod Classic simulator. This fork adapts the player for YouTube Music and adds its own mePod branding, click sounds, mobile fullscreen and Android navigation, and refinements to Cover Flow and playback controls.
+**License:** MIT. The click wheel sound (`public/sounds/ipod_click.wav`) is by Aditya R under the 4-clause BSD License. See [THIRD_PARTY_NOTICES.md](https://github.com/keepsloading/mePod/blob/master/THIRD_PARTY_NOTICES.md).
+
+**Credits:** mePod is based on iPod Classic JS. This fork adapts the player for YouTube Music and adds mePod branding, click sounds, mobile fullscreen and Android navigation, and changes to Cover Flow and playback controls.
