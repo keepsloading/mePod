@@ -39,4 +39,4 @@ pnpm cf-deploy
 
 ## License
 
-MIT
+MIT. Click wheel sound (`public/sounds/ipod_click.wav`) by Aditya R under the 4-clause BSD License — see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
