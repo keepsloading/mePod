@@ -1283,13 +1283,13 @@ export async function GET(request: NextRequest) {
               if (!artistKey || !seenArtists.has(artistKey)) {
                 if (artistKey) seenArtists.add(artistKey);
                 seedSongs.push(song);
-                if (seedSongs.length >= 8) break;
+                if (seedSongs.length >= 10) break;
               }
             }
 
             const [albumSearches, artistSearches] = await Promise.all([
               Promise.all(
-                seedSongs.slice(0, 6).map((song) =>
+                seedSongs.slice(0, 8).map((song) =>
                   publicClient.music
                     .search(
                       [song.name, song.artistName].filter(Boolean).join(" "),
@@ -1336,7 +1336,6 @@ export async function GET(request: NextRequest) {
                 }
                 albumMap.set(album.id, album);
                 if (key) seenAlbumKeys.add(key);
-                break; // One distinct album per seed track
               }
             }
             albums = Array.from(albumMap.values());

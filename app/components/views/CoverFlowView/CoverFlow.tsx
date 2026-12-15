@@ -22,6 +22,7 @@ export type Point = {
 
 const Container = styled.div`
   height: 100%;
+  overflow: hidden;
 `;
 
 const AlbumsContainer = styled.div`

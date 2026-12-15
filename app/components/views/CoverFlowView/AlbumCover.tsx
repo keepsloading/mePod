@@ -13,13 +13,14 @@ interface ContainerProps {
 }
 
 const Container = styled(motion.div)<ContainerProps>`
-  z-index: ${(props) => 1 - Math.abs(props.$index - props.$activeIndex)};
+  z-index: ${(props) => 10 - Math.abs(props.$index - props.$activeIndex)};
   position: absolute;
   height: 8em;
   width: 8em;
   transform-style: preserve-3d;
   transform-origin: center center;
   will-change: transform, opacity;
+  outline: 1px solid transparent;
   -webkit-box-reflect: ${(props) =>
     props.$isSelected
       ? "none"
@@ -31,6 +32,9 @@ const Artwork = styled.img`
   position: absolute;
   height: 8em;
   width: 8em;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  outline: 1px solid transparent;
   transition: opacity 0.2s ease-out;
 `;
 
@@ -87,7 +91,7 @@ const AlbumCover = ({
         : Math.max(0.72, 1 - distance * 0.035);
   const opacity = isHidden
     ? 0
-    : Math.max(0.5, 1 - Math.max(distance - 4, 0) * 0.25);
+    : Math.max(0, 1 - Math.max(distance - 3, 0) * 0.34);
 
   return isVisible ? (
     <Container
