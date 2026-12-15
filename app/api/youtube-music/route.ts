@@ -1311,13 +1311,32 @@ export async function GET(request: NextRequest) {
               ),
             ]);
 
+            const normalizeAlbumKey = (name: string) =>
+              name
+                .toLowerCase()
+                .replace(
+                  /\s*[\(\[]([^)\]]*(remix|deluxe|edition|expanded|explicit|clean|acoustic|live|instrumental|karaoke|sped up|slowed|reverb|remaster|version|single|ep)[^)\]]*)[\)\]]/gi,
+                  ""
+                )
+                .replace(/\s*-\s*(single|ep|remix(es)?|deluxe.*)$/gi, "")
+                .replace(/[^a-z0-9]+/g, " ")
+                .trim();
+
             const albumMap = new Map<string, MediaApi.Album>();
+            const seenAlbumKeys = new Set<string>();
             for (const res of albumSearches) {
-              for (const item of (res?.albums?.contents ?? []).slice(0, 3)) {
-                const album = getAlbum(item);
-                if (album && !albumMap.has(album.id)) {
-                  albumMap.set(album.id, album);
+              const candidates = (res?.albums?.contents ?? [])
+                .slice(0, 5)
+                .map((item) => getAlbum(item))
+                .filter((a): a is MediaApi.Album => Boolean(a));
+              for (const album of candidates) {
+                const key = normalizeAlbumKey(album.name);
+                if (albumMap.has(album.id) || (key && seenAlbumKeys.has(key))) {
+                  continue;
                 }
+                albumMap.set(album.id, album);
+                if (key) seenAlbumKeys.add(key);
+                break; // One distinct album per seed track
               }
             }
             albums = Array.from(albumMap.values());
