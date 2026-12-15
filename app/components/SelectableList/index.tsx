@@ -89,13 +89,26 @@ export type SelectableListOption = SharedOptionProps &
 
 const Container = styled.div`
   width: 100%;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #9da3ab #f2f2f4;
 
   &::-webkit-scrollbar {
-    display: none;
+    display: block;
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f2f2f4;
+    border-left: 1px solid #dcdce0;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #b8bec6 0%, #989fa8 100%);
+    border-radius: 9999px;
+    border: 1.5px solid #f2f2f4;
   }
 `;
 

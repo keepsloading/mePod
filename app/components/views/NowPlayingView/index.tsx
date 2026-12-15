@@ -95,9 +95,9 @@ const NowPlayingViewComponent = () => {
       ...(queue.length > 0
         ? [
             {
-              type: "actionSheet" as const,
+              type: "view" as const,
               label: `Up Next (${queue.length})`,
-              listOptions: queueOptions,
+              viewId: "upNext" as const,
             },
           ]
         : []),

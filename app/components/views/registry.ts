@@ -15,6 +15,7 @@ import { SearchView } from "./SearchView";
 import { SettingsView } from "./SettingsView";
 import { SolitaireGameView } from "./SolitaireGameView";
 import { SongsView } from "./SongsView";
+import { UpNextView } from "./UpNextView";
 
 export const VIEW_REGISTRY = {
   home: HomeView.viewConfig,
@@ -33,6 +34,7 @@ export const VIEW_REGISTRY = {
   discover: DiscoverView.viewConfig,
   coverFlow: CoverFlowView.viewConfig,
   brickGame: BrickGameView.viewConfig,
+  upNext: UpNextView.viewConfig,
   solitaireGame: SolitaireGameView.viewConfig,
 } as const;
 

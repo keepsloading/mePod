@@ -121,15 +121,20 @@ const ActionSheet = ({ viewStack, index, isHidden }: Props) => {
     [options]
   );
 
-  useEventListener<IpodEvent>("centerclick", () => {
-    hideView();
-  });
-
   const [scrollIndex] = useScrollHandler(
     viewOptions.id,
     options,
     selectedOption
   );
+
+  useEventListener<IpodEvent>("centerclick", () => {
+    if (isHidden) return;
+    const selected = options[scrollIndex];
+    if (selected?.type === "actionSheet" || selected?.type === "popup") {
+      return;
+    }
+    hideView(viewOptions.id, selected?.type !== "view");
+  });
 
   useOptionSelect({ id: viewOptions.id, options, index: scrollIndex });
 
@@ -151,7 +156,7 @@ const ActionSheet = ({ viewStack, index, isHidden }: Props) => {
       <ContentTransitionContainer ref={listRef} $isHidden={isHidden}>
         {options.map((option, i) => (
           <OptionContainer
-            key={`popup-option-${option.label}`}
+            key={`popup-option-${i}-${option.label}`}
             data-option-index={i}
             $highlighted={scrollIndex === i}
           >

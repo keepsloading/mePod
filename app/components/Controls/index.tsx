@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import {
   useAudioPlayer,
   useEventListener,
+  useViewContext,
   useVolumeHandler,
 } from "@/hooks";
 import { useLikedSongs } from "@/hooks/utils/useLikedSongs";
@@ -92,13 +93,14 @@ const Controls = () => {
     nowPlayingItem,
     playbackInfo,
     togglePlayPause,
-    skipNext,
-    skipPrevious,
   } = useAudioPlayer();
   const { isLiked, toggleLike } = useLikedSongs();
+  const { viewStack } = useViewContext();
   const [isScrubbing, setIsScrubbing] = useState(false);
+  const isNowPlayingTop = viewStack[viewStack.length - 1]?.id === "nowPlaying";
 
   const handleCenterClick = useCallback(() => {
+    if (!isNowPlayingTop) return;
     if (isScrubbing) {
       setEnabled(true);
       setIsScrubbing(false);
@@ -106,19 +108,21 @@ const Controls = () => {
       setEnabled(false);
       setIsScrubbing(true);
     }
-  }, [isScrubbing, setEnabled]);
+  }, [isNowPlayingTop, isScrubbing, setEnabled]);
 
   const handleForwardScroll = useCallback(() => {
+    if (!isNowPlayingTop) return;
     if (!isScrubbing) {
       increaseVolume();
     }
-  }, [isScrubbing, increaseVolume]);
+  }, [increaseVolume, isNowPlayingTop, isScrubbing]);
 
   const handleBackwardScroll = useCallback(() => {
+    if (!isNowPlayingTop) return;
     if (!isScrubbing) {
       decreaseVolume();
     }
-  }, [isScrubbing, decreaseVolume]);
+  }, [decreaseVolume, isNowPlayingTop, isScrubbing]);
 
   useEventListener<IpodEvent>("centerclick", handleCenterClick);
   useEventListener<IpodEvent>("forwardscroll", handleForwardScroll);
@@ -169,15 +173,6 @@ const Controls = () => {
           </ActionBtn>
           <ActionBtn
             type="button"
-            aria-label="Previous track"
-            onClick={() => void skipPrevious()}
-          >
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
-              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
-            </svg>
-          </ActionBtn>
-          <ActionBtn
-            type="button"
             aria-label={playbackInfo.isPlaying ? "Pause" : "Play"}
             onClick={() => void togglePlayPause()}
           >
@@ -190,15 +185,6 @@ const Controls = () => {
                 <path d="M8 5v14l11-7z" />
               </svg>
             )}
-          </ActionBtn>
-          <ActionBtn
-            type="button"
-            aria-label="Next track"
-            onClick={() => void skipNext()}
-          >
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
-              <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
-            </svg>
           </ActionBtn>
           <ActionBtn
             type="button"

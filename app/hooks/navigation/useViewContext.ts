@@ -36,7 +36,7 @@ export interface ViewContextHook {
   /** Show keyboard overlay */
   showKeyboard: (options: Omit<KeyboardInstance, "type">) => void;
   /** Given an id, remove the view from the stack (otherwise, pop the top view). */
-  hideView: (id?: string) => void;
+  hideView: (id?: string, syncHistory?: boolean) => void;
   /** Removes all views except the first from the viewStack. */
   resetViews: () => void;
   /** Returns an array of ViewInstance. */
@@ -161,9 +161,11 @@ export const useViewContext = (): ViewContextHook => {
   );
 
   const hideView = useCallback(
-    (id?: string) => {
+    (id?: string, syncHistory = true) => {
       if (viewContextState.viewStack.length === 1) return;
-      ipodHistorySync.pop(1);
+      if (syncHistory) {
+        ipodHistorySync.pop(1);
+      }
       setViewContextState((prevViewState) => {
         const newViewStack = id
           ? prevViewState.viewStack.filter((view) => view.id !== id)
