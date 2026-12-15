@@ -1,6 +1,6 @@
 # mePod
 
-A retro click-wheel music player for the web inspired by the **iPod Classic (6th generation)** and powered by YouTube Music.
+A retro click-wheel music player for the web inspired by the **iPod Classic (6th generation)** and **iPod (5th generation U2 Special Edition)**, powered by YouTube Music.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/keepsloading/mePod/master/public/mepod-demo.gif" alt="mePod Demo" />
@@ -22,7 +22,7 @@ mePod is a web music player built around the feel of an iPod click wheel. You ca
 
 ## Features
 
-- **Themes, back case, and games:** Silver, Black and U2 Edition themes, a flippable 3D chrome back case (with flip sound & haptics), customizable device name, plus Brick and Solitaire.
+- **Themes, back case, and games:** 6th-gen Classic, Mnelia, and 5th-gen U2 Edition themes, a flippable 3D chrome back case (with flip sound & haptics), customizable device name, plus Brick and Solitaire.
 - **Native controls:** Hardware media keys, Android and desktop Media Session controls, mouse scroll-wheel support, click-wheel sounds, haptic feedback, and an online/offline battery indicator.
 - **Installable:** Works as a fullscreen web app (PWA) or in a Brave Trusted Web Activity (`android-twa`).
 
