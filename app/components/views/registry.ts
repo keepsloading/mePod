@@ -13,6 +13,7 @@ import { LocalMusicView } from "./LocalMusicView";
 import { LocalPlaylistsView } from "./LocalPlaylistsView";
 import { MusicView } from "./MusicView";
 import { NowPlayingView } from "./NowPlayingView";
+import { PacManGameView } from "./PacManGameView";
 import { PlaylistView } from "./PlaylistView";
 import { PlaylistsView } from "./PlaylistsView";
 import { SearchView } from "./SearchView";
@@ -42,6 +43,7 @@ export const VIEW_REGISTRY = {
   discover: DiscoverView.viewConfig,
   coverFlow: CoverFlowView.viewConfig,
   brickGame: BrickGameView.viewConfig,
+  pacManGame: PacManGameView.viewConfig,
   upNext: UpNextView.viewConfig,
   solitaireGame: SolitaireGameView.viewConfig,
 } as const;

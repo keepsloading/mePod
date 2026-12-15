@@ -17,6 +17,12 @@ const GamesViewComponent = () => {
       viewId: "solitaireGame",
       preview: SplitScreenPreview.Games,
     },
+    {
+      type: "view",
+      label: "Pac-Man",
+      viewId: "pacManGame",
+      preview: SplitScreenPreview.Games,
+    },
   ];
 
   return <SelectableListView viewId="games" options={options} />;
