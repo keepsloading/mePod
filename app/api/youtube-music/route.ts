@@ -1130,16 +1130,90 @@ export async function GET(request: NextRequest) {
       case "library": {
         const bearer = await getDataApiBearer();
         if (bearer) {
-          const [playlists, exploreCatalog] = await Promise.all([
+          const [playlists, likedSongs, publicClient] = await Promise.all([
             fetchDataApiPlaylists(bearer).catch(() => []),
-            createPublicMusicClient()
-              .then((c) => getExploreCatalog(c))
-              .catch(() => undefined),
+            fetchDataApiLikedSongs(bearer).catch(() => []),
+            createPublicMusicClient(getRequestLocale(request)).catch(
+              () => undefined
+            ),
           ]);
+
+          let albums: MediaApi.Album[] = [];
+          let artists: MediaApi.Artist[] = [];
+
+          if (publicClient && likedSongs.length > 0) {
+            // Build personalized albums & artists from the user's actual Liked Songs
+            const seedSongs: MediaApi.Song[] = [];
+            const seenArtists = new Set<string>();
+            for (const song of likedSongs) {
+              const artistKey = (song.artistName ?? "").trim().toLowerCase();
+              if (!artistKey || !seenArtists.has(artistKey)) {
+                if (artistKey) seenArtists.add(artistKey);
+                seedSongs.push(song);
+                if (seedSongs.length >= 8) break;
+              }
+            }
+
+            const [albumSearches, artistSearches] = await Promise.all([
+              Promise.all(
+                seedSongs.slice(0, 6).map((song) =>
+                  publicClient.music
+                    .search(
+                      [song.name, song.artistName].filter(Boolean).join(" "),
+                      { type: "album" }
+                    )
+                    .catch(() => undefined)
+                )
+              ),
+              Promise.all(
+                seedSongs
+                  .map((s) => s.artistName?.split(",")[0]?.trim())
+                  .filter((name): name is string => !!name)
+                  .slice(0, 6)
+                  .map((artistName) =>
+                    publicClient.music
+                      .search(artistName, { type: "artist" })
+                      .catch(() => undefined)
+                  )
+              ),
+            ]);
+
+            const albumMap = new Map<string, MediaApi.Album>();
+            for (const res of albumSearches) {
+              for (const item of (res?.albums?.contents ?? []).slice(0, 3)) {
+                const album = getAlbum(item);
+                if (album && !albumMap.has(album.id)) {
+                  albumMap.set(album.id, album);
+                }
+              }
+            }
+            albums = Array.from(albumMap.values());
+
+            const artistMap = new Map<string, MediaApi.Artist>();
+            for (const res of artistSearches) {
+              const first = res?.artists?.contents?.[0];
+              if (first) {
+                const artist = getArtist(first);
+                if (artist && !artistMap.has(artist.id)) {
+                  artistMap.set(artist.id, artist);
+                }
+              }
+            }
+            artists = Array.from(artistMap.values());
+          }
+
+          if (albums.length === 0 && publicClient) {
+            const exploreCatalog = await getExploreCatalog(publicClient).catch(
+              () => undefined
+            );
+            albums = exploreCatalog?.albums ?? [];
+            if (artists.length === 0) artists = exploreCatalog?.artists ?? [];
+          }
+
           data = {
-            songs: exploreCatalog?.songs ?? [],
-            albums: exploreCatalog?.albums ?? [],
-            artists: exploreCatalog?.artists ?? [],
+            songs: likedSongs,
+            albums,
+            artists,
             playlists,
           };
           break;
@@ -1240,7 +1314,9 @@ export async function GET(request: NextRequest) {
         if (!id || !/^[\w-]{1,128}$/.test(id)) {
           return apiError("A valid album ID is required.", 400);
         }
-        const publicClient = await createPublicMusicClient();
+        const publicClient = await createPublicMusicClient(
+          getRequestLocale(request)
+        );
         const album = await publicClient.music.getAlbum(id);
         const header = album.header;
         const artworkUrl =
