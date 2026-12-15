@@ -20,6 +20,7 @@ const AlbumsViewComponent = ({ albums, inLibrary = true }: Props) => {
   const {
     data: fetchedAlbums,
     fetchNextPage,
+    hasNextPage,
     isFetchingNextPage,
     isLoading,
   } = useFetchAlbums({
@@ -44,10 +45,10 @@ const AlbumsViewComponent = ({ albums, inLibrary = true }: Props) => {
   }, [albums, fetchedAlbums, inLibrary]);
 
   const handleNearEndOfList = useCallback(() => {
-    if (!isFetchingNextPage) {
+    if (!albums && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [fetchNextPage, isFetchingNextPage]);
+  }, [albums, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const needsAuth = inLibrary && (!isAuthorized || isOffline);
 
@@ -56,7 +57,7 @@ const AlbumsViewComponent = ({ albums, inLibrary = true }: Props) => {
       viewId="albums"
       options={needsAuth ? [] : options}
       loading={!needsAuth && isLoading}
-      loadingNextItems={isFetchingNextPage}
+      loadingNextItems={!albums && isFetchingNextPage}
       onNearEndOfList={handleNearEndOfList}
       emptyMessage="No albums"
       emptyContent={

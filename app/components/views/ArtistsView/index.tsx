@@ -24,6 +24,7 @@ const ArtistsViewComponent = ({
   const {
     data: fetchedArtists,
     fetchNextPage,
+    hasNextPage,
     isFetchingNextPage,
     isLoading: isQueryLoading,
   } = useFetchArtists({
@@ -53,10 +54,10 @@ const ArtistsViewComponent = ({
   const isLoading = !options.length && isQueryLoading;
 
   const handleNearEndOfList = useCallback(() => {
-    if (!isFetchingNextPage) {
+    if (!artists && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [fetchNextPage, isFetchingNextPage]);
+  }, [artists, fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const needsAuth = inLibrary && (!isAuthorized || isOffline);
 
@@ -65,7 +66,7 @@ const ArtistsViewComponent = ({
       viewId="artists"
       options={needsAuth ? [] : options}
       loading={!needsAuth && isLoading}
-      loadingNextItems={isFetchingNextPage}
+      loadingNextItems={!artists && isFetchingNextPage}
       onNearEndOfList={handleNearEndOfList}
       emptyMessage="No saved artists"
       emptyContent={

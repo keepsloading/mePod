@@ -78,10 +78,32 @@ const createClient = async (tokens: OAuth2Tokens) => {
   return { innertube, getUpdatedTokens: () => updatedTokens };
 };
 
-const createPublicMusicClient = () =>
+const getRequestLocale = (request: NextRequest) => {
+  const rawCountry =
+    request.headers.get("cf-ipcountry") ??
+    request.headers.get("x-vercel-ip-country") ??
+    undefined;
+  const location =
+    rawCountry && /^[A-Z]{2}$/i.test(rawCountry) && rawCountry !== "XX" && rawCountry !== "T1"
+      ? rawCountry.toUpperCase()
+      : undefined;
+
+  const acceptLanguage = request.headers.get("accept-language");
+  const primaryLang = acceptLanguage?.split(",")[0]?.split(";")[0]?.trim();
+  const lang =
+    primaryLang && /^[a-z]{2,3}(-[a-z0-9]{2,4})?$/i.test(primaryLang)
+      ? primaryLang
+      : undefined;
+
+  return { lang, location };
+};
+
+const createPublicMusicClient = (locale?: { lang?: string; location?: string }) =>
   Innertube.create({
     client_type: ClientType.WEB,
     retrieve_player: false,
+    ...(locale?.lang ? { lang: locale.lang } : {}),
+    ...(locale?.location ? { location: locale.location } : {}),
   });
 
 const writeTokens = async (tokens: OAuth2Tokens) => {
@@ -110,7 +132,12 @@ const getSong = (
   const albumName = isResponsive ? item.album?.name : undefined;
   const duration = isResponsive ? (item.duration?.seconds ?? 0) : 0;
   const thumbnails = isResponsive ? item.thumbnails : item.thumbnail;
-  const artworkUrl = thumbnails.at(-1)?.url;
+  const rawArtworkUrl = thumbnails.at(-1)?.url ?? thumbnails[0]?.url;
+  const artworkUrl = rawArtworkUrl
+    ? rawArtworkUrl.startsWith("//")
+      ? `https:${rawArtworkUrl}`
+      : rawArtworkUrl
+    : `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
 
   return {
     id: videoId,
@@ -195,15 +222,61 @@ const getArtist = (
   const id = item.id ?? item.endpoint?.payload?.browseId;
   if (typeof id !== "string" || !id) return undefined;
   const responsive = item instanceof YTNodes.MusicResponsiveListItem;
-  const artwork = responsive
-    ? item.thumbnails.at(-1)?.url
-    : item.thumbnail.at(-1)?.url;
+  const rawArtwork = responsive
+    ? (item.thumbnails.at(-1)?.url ?? item.thumbnails[0]?.url)
+    : (item.thumbnail.at(-1)?.url ?? item.thumbnail[0]?.url);
+  const artwork = rawArtwork
+    ? rawArtwork.startsWith("//")
+      ? `https:${rawArtwork}`
+      : rawArtwork
+    : undefined;
+  const name = responsive
+    ? (item.name ??
+      item.flex_columns?.[0]?.title?.toString() ??
+      item.title ??
+      "Unknown artist")
+    : item.title.toString();
+
   return {
     id,
-    name: responsive ? (item.title ?? "Unknown artist") : item.title.toString(),
+    name: name.trim() || "Unknown artist",
     url: `https://music.youtube.com/channel/${encodeURIComponent(id)}`,
     artwork: artwork ? { url: artwork } : undefined,
   };
+};
+
+type SearchListItem =
+  | YTNodes.MusicResponsiveListItem
+  | YTNodes.MusicTwoRowItem;
+
+const collectSearchItems = async (
+  initialSearch: Awaited<ReturnType<Innertube["music"]["search"]>>,
+  initialItems: SearchListItem[],
+  maxExtraPages = 2
+): Promise<SearchListItem[]> => {
+  const items: SearchListItem[] = [...initialItems];
+  let current: {
+    has_continuation: boolean;
+    getContinuation: () => Promise<{
+      has_continuation: boolean;
+      contents?: { contents?: SearchListItem[] };
+      getContinuation: () => Promise<unknown>;
+    }>;
+  } = initialSearch as never;
+
+  for (let page = 0; page < maxExtraPages && current.has_continuation; page++) {
+    try {
+      const next = await current.getContinuation();
+      const nextItems = next.contents?.contents ?? [];
+      if (nextItems.length === 0) break;
+      items.push(...nextItems);
+      current = next as typeof current;
+    } catch {
+      break;
+    }
+  }
+
+  return items;
 };
 
 const getLibraryItems = async (innertube: Innertube) => {
@@ -825,25 +898,126 @@ export async function GET(request: NextRequest) {
         if (query.length > 200)
           return apiError("Search query is too long.", 400);
 
-        const publicClient = await createPublicMusicClient();
-        const [songSearch, albumSearch, artistSearch, playlistSearch] =
-          await Promise.all([
-            publicClient.music.search(query, { type: "song" }),
-            publicClient.music.search(query, { type: "album" }),
-            publicClient.music.search(query, { type: "artist" }),
-            publicClient.music.search(query, { type: "playlist" }),
-          ]);
+        const publicClient = await createPublicMusicClient(
+          getRequestLocale(request)
+        );
+        const [
+          allSearch,
+          songSearch,
+          albumSearch,
+          artistSearch,
+          playlistSearch,
+        ] = await Promise.all([
+          publicClient.music.search(query).catch(() => undefined),
+          publicClient.music.search(query, { type: "song" }),
+          publicClient.music.search(query, { type: "album" }),
+          publicClient.music.search(query, { type: "artist" }),
+          publicClient.music.search(query, { type: "playlist" }),
+        ]);
+
+        const topResultItems: (
+          | YTNodes.MusicResponsiveListItem
+          | YTNodes.MusicTwoRowItem
+        )[] = [];
+        const topResultSongs: MediaApi.Song[] = [];
+
+        if (allSearch?.contents) {
+          for (const shelf of allSearch.contents) {
+            if (shelf instanceof YTNodes.MusicCardShelf) {
+              const videoId = shelf.on_tap?.payload?.videoId;
+              if (typeof videoId === "string" && videoId) {
+                const rawThumb =
+                  shelf.thumbnail?.contents?.at(-1)?.url ??
+                  shelf.thumbnail?.contents?.[0]?.url;
+                const artworkUrl = rawThumb
+                  ? rawThumb.startsWith("//")
+                    ? `https:${rawThumb}`
+                    : rawThumb
+                  : `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+                topResultSongs.push({
+                  id: videoId,
+                  name: shelf.title?.toString() || "Unknown track",
+                  artistName: shelf.subtitle?.toString() || undefined,
+                  duration: 0,
+                  trackNumber: 0,
+                  url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
+                  artwork: { url: artworkUrl },
+                });
+              }
+
+              for (const child of shelf.contents ?? []) {
+                if (
+                  child instanceof YTNodes.MusicResponsiveListItem ||
+                  child instanceof YTNodes.MusicTwoRowItem
+                ) {
+                  topResultItems.push(child);
+                }
+              }
+            }
+          }
+        }
+
+        const [
+          extraSongItems,
+          extraAlbumItems,
+          extraArtistItems,
+          extraPlaylistItems,
+        ] = await Promise.all([
+          collectSearchItems(songSearch, songSearch.songs?.contents ?? [], 2),
+          collectSearchItems(albumSearch, albumSearch.albums?.contents ?? [], 2),
+          collectSearchItems(
+            artistSearch,
+            artistSearch.artists?.contents ?? [],
+            1
+          ),
+          collectSearchItems(
+            playlistSearch,
+            playlistSearch.playlists?.contents ?? [],
+            2
+          ),
+        ]);
+
+        const mergedSongsMap = new Map<string, MediaApi.Song>();
+        for (const song of topResultSongs) {
+          mergedSongsMap.set(song.id, song);
+        }
+        for (const song of getSongs([
+          ...topResultItems,
+          ...(allSearch?.songs?.contents ?? []),
+          ...extraSongItems,
+        ])) {
+          if (!mergedSongsMap.has(song.id)) {
+            mergedSongsMap.set(song.id, song);
+          }
+        }
+
+        const dedupeById = <T extends { id?: string }>(list: T[]): T[] => {
+          const map = new Map<string, T>();
+          for (const item of list) {
+            if (item.id && !map.has(item.id)) {
+              map.set(item.id, item);
+            }
+          }
+          return Array.from(map.values());
+        };
+
         data = {
-          songs: getSongs(songSearch.songs?.contents ?? []),
-          albums: (albumSearch.albums?.contents ?? [])
-            .map(getAlbum)
-            .filter((item): item is NonNullable<typeof item> => !!item),
-          artists: (artistSearch.artists?.contents ?? [])
-            .map(getArtist)
-            .filter((item): item is NonNullable<typeof item> => !!item),
-          playlists: (playlistSearch.playlists?.contents ?? [])
-            .map(getPlaylist)
-            .filter((item): item is NonNullable<typeof item> => !!item),
+          songs: Array.from(mergedSongsMap.values()),
+          albums: dedupeById(
+            extraAlbumItems
+              .map(getAlbum)
+              .filter((item): item is NonNullable<typeof item> => !!item)
+          ),
+          artists: dedupeById(
+            extraArtistItems
+              .map(getArtist)
+              .filter((item): item is NonNullable<typeof item> => !!item)
+          ),
+          playlists: dedupeById(
+            extraPlaylistItems
+              .map(getPlaylist)
+              .filter((item): item is NonNullable<typeof item> => !!item)
+          ),
         };
         break;
       }
@@ -1091,10 +1265,14 @@ export async function GET(request: NextRequest) {
         if (!id || !/^[\w-]{1,128}$/.test(id)) {
           return apiError("A valid artist ID is required.", 400);
         }
-        const publicClient = await createPublicMusicClient();
+        const publicClient = await createPublicMusicClient(
+          getRequestLocale(request)
+        );
         const artist = await publicClient.music.getArtist(id);
         data = artist.sections
-          .flatMap((section) => [...section.contents])
+          .flatMap((section) =>
+            Array.isArray(section.contents) ? [...section.contents] : []
+          )
           .filter(
             (
               item

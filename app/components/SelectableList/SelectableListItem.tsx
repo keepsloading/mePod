@@ -5,6 +5,7 @@ import { SelectableListOption } from ".";
 import { useAudioPlayer } from "@/hooks";
 import { useMemo } from "react";
 import * as Utils from "@/utils";
+import { DEFAULT_ARTWORK_URL } from "@/utils/constants/api";
 import arrowRight from "@public/arrow_right.svg";
 import volumeFull from "@public/volume_full.svg";
 
@@ -91,7 +92,20 @@ const SelectableListItem = ({ option, isActive }: Props) => {
 
   return (
     <Container $isActive={isActive}>
-      {option.imageUrl && <Image alt="List item" src={option.imageUrl} />}
+      {option.imageUrl && (
+        <Image
+          alt=""
+          src={option.imageUrl}
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.src !== DEFAULT_ARTWORK_URL) {
+              img.onerror = null;
+              img.src = DEFAULT_ARTWORK_URL;
+            }
+          }}
+        />
+      )}
       <LabelContainer>
         <Label>{option.label}</Label>
         {option.sublabel && <Sublabel>{option.sublabel}</Sublabel>}

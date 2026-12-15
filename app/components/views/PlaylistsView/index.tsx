@@ -19,6 +19,7 @@ const PlaylistsViewComponent = ({ playlists, inLibrary = true }: Props) => {
   const {
     data: fetchedPlaylists,
     fetchNextPage,
+    hasNextPage,
     isFetchingNextPage,
     isLoading: isQueryLoading,
   } = useFetchPlaylists({
@@ -46,10 +47,10 @@ const PlaylistsViewComponent = ({ playlists, inLibrary = true }: Props) => {
   const isLoading = !options.length && isQueryLoading;
 
   const handleNearEndOfList = useCallback(() => {
-    if (!isFetchingNextPage) {
+    if (!playlists && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [fetchNextPage, isFetchingNextPage]);
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, playlists]);
 
   const needsAuth = inLibrary && (!isAuthorized || isOffline);
 
@@ -58,7 +59,7 @@ const PlaylistsViewComponent = ({ playlists, inLibrary = true }: Props) => {
       viewId="playlists"
       options={needsAuth ? [] : options}
       loading={!needsAuth && isLoading}
-      loadingNextItems={isFetchingNextPage}
+      loadingNextItems={!playlists && isFetchingNextPage}
       onNearEndOfList={handleNearEndOfList}
       emptyMessage="No saved playlists"
       emptyContent={

@@ -25,6 +25,12 @@ const MusicViewComponent = () => {
       },
       {
         type: "view",
+        label: "Search",
+        viewId: "search",
+        preview: SplitScreenPreview.Music,
+      },
+      {
+        type: "view",
         label: "Cover Flow",
         sublabel: librarySublabel,
         viewId: "coverFlow",
@@ -57,12 +63,6 @@ const MusicViewComponent = () => {
         label: "Albums",
         sublabel: librarySublabel,
         viewId: "albums",
-        preview: SplitScreenPreview.Music,
-      },
-      {
-        type: "view",
-        label: "Search",
-        viewId: "search",
         preview: SplitScreenPreview.Music,
       },
     ];
