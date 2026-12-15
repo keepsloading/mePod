@@ -23,41 +23,41 @@ const getBackplatePalette = (theme: DeviceThemeName): BackplatePalette => {
   switch (theme) {
     case "u2":
       return {
-        etchColor: "#c5cdd5",
-        etchBorder: "rgba(197, 205, 213, 0.55)",
-        etchShadow: "0 -1px 0 rgba(0, 0, 0, 0.65)",
-        etchOpacity: 0.82,
+        etchColor: "#9ea7b1",
+        etchBorder: "rgba(158, 167, 177, 0.45)",
+        etchShadow: "0 -1px 0 rgba(0, 0, 0, 0.72)",
+        etchOpacity: 0.54,
         blendMode: "screen",
-        checkCutout: "#20252d",
-        u2BadgeBg: "#c5cdd5",
-        u2BadgeText: "#1c2027",
-        rimHighlight: "rgba(255, 255, 255, 0.14)",
+        checkCutout: "#14181f",
+        u2BadgeBg: "#9ea7b1",
+        u2BadgeText: "#14181f",
+        rimHighlight: "rgba(255, 255, 255, 0.08)",
       };
     case "mnelia":
       return {
-        etchColor: "#f3eaf8",
-        etchBorder: "rgba(243, 234, 248, 0.6)",
-        etchShadow: "0 1px 0 rgba(74, 42, 92, 0.35)",
-        etchOpacity: 0.85,
+        etchColor: "#e6daf0",
+        etchBorder: "rgba(230, 218, 240, 0.48)",
+        etchShadow: "0 1px 0 rgba(56, 34, 78, 0.42)",
+        etchOpacity: 0.66,
         blendMode: "screen",
-        checkCutout: "#8c72b8",
-        u2BadgeBg: "#f3eaf8",
-        u2BadgeText: "#6d5aa3",
-        rimHighlight: "rgba(255, 255, 255, 0.35)",
+        checkCutout: "#7c63a8",
+        u2BadgeBg: "#e6daf0",
+        u2BadgeText: "#5f4c92",
+        rimHighlight: "rgba(255, 255, 255, 0.24)",
       };
     case "black":
     default:
       // Native iPod Classic 6th Gen silver stainless-steel laser etching
       return {
-        etchColor: "#7e8994",
-        etchBorder: "rgba(126, 137, 148, 0.62)",
-        etchShadow: "0 1px 0 rgba(255, 255, 255, 0.72)",
-        etchOpacity: 0.78,
+        etchColor: "#636d78",
+        etchBorder: "rgba(99, 109, 120, 0.56)",
+        etchShadow: "0 1px 0 rgba(255, 255, 255, 0.45)",
+        etchOpacity: 0.76,
         blendMode: "multiply",
-        checkCutout: "#eef1f4",
-        u2BadgeBg: "#7e8994",
-        u2BadgeText: "#f4f6f8",
-        rimHighlight: "rgba(255, 255, 255, 0.65)",
+        checkCutout: "#d5dce2",
+        u2BadgeBg: "#636d78",
+        u2BadgeText: "#dfe4e9",
+        rimHighlight: "rgba(255, 255, 255, 0.42)",
       };
   }
 };
@@ -113,15 +113,20 @@ const SpecialEdition = styled.div`
 
 const U2Badge = styled.div<{ $bg: string; $text: string }>`
   margin-top: 8px;
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 7px;
   border-radius: 6px;
   background: ${({ $bg }) => $bg};
   color: ${({ $text }) => $text};
   text-shadow: none;
   font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-variant-numeric: lining-nums;
   font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
 `;
 
 const BottomGroup = styled(EtchLayer)`
@@ -205,7 +210,11 @@ const BackCase = () => {
         {isU2 && (
           <>
             <SpecialEdition>Special Edition</SpecialEdition>
-            <U2Badge $bg={palette.u2BadgeBg} $text={palette.u2BadgeText}>
+            <U2Badge
+              $bg={palette.u2BadgeBg}
+              $text={palette.u2BadgeText}
+              aria-label="U2"
+            >
               U2
             </U2Badge>
           </>

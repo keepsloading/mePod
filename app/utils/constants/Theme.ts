@@ -31,16 +31,16 @@ export type DeviceTheme = {
 
 const Silver: DeviceTheme = {
   body: {
-    background: "linear-gradient(180deg, #e3e3e3 0%, #d6d6d6 100%)",
+    background: "linear-gradient(180deg, #d7dade 0%, #c4c8ce 100%)",
   },
   clickwheel: {
-    background: "#FFFFFF",
-    outline: "#b9b9b9",
-    button: "#AFAFAF",
+    background: "#f3f4f6",
+    outline: "#b5bac0",
+    button: "#9ea3aa",
     centerButton: {
-      background: "#ffffff",
-      boxShadow: "rgb(191, 191, 191)",
-      outline: "#b9b9b9",
+      background: "#e2e4e8",
+      boxShadow: "rgb(174, 178, 184)",
+      outline: "#b5bac0",
     },
   },
 };

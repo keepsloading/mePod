@@ -161,37 +161,37 @@ const getBackShellBackground = (deviceTheme: DeviceThemeName) => {
       // Authentic glossy black stainless steel (5th Gen U2 Special Edition)
       return `linear-gradient(
         90deg,
-        #0f1115 0%,
-        #1c2027 12%,
-        #2b313b 28%,
-        #3a4250 50%,
-        #2b313b 72%,
-        #1c2027 88%,
-        #0f1115 100%
+        #050608 0%,
+        #101318 14%,
+        #1a1f27 32%,
+        #252c37 50%,
+        #1a1f27 68%,
+        #101318 86%,
+        #050608 100%
       )`;
     case "mnelia":
       return `linear-gradient(
         90deg,
-        #6d5aa3 0%,
-        #967fd0 14%,
-        #be9ed4 32%,
-        #d8b8dc 50%,
-        #be9ed4 68%,
-        #967fd0 86%,
-        #6d5aa3 100%
+        #59468e 0%,
+        #836cb9 14%,
+        #ab8ec5 32%,
+        #c5a5cf 50%,
+        #ab8ec5 68%,
+        #836cb9 86%,
+        #59468e 100%
       )`;
     case "black":
     default:
-      // Authentic 6th Gen iPod Classic (both Silver & Black use mirror silver stainless steel)
+      // Authentic 6th Gen iPod Classic mirror stainless steel (rich cool steel, not bright white)
       return `linear-gradient(
         90deg,
-        #a5abb2 0%,
-        #e4e7ea 10%,
-        #f5f7f9 26%,
-        #ffffff 50%,
-        #f5f7f9 74%,
-        #e4e7ea 90%,
-        #a5abb2 100%
+        #767d85 0%,
+        #aeb5bd 12%,
+        #cfd5dc 28%,
+        #e8ecf0 48%,
+        #dce1e7 60%,
+        #b8bfc7 82%,
+        #727981 100%
       )`;
   }
 };
@@ -254,8 +254,8 @@ export const BackShell = styled(BaseShell)<{
   background: ${({ $deviceTheme }) => getBackShellBackground($deviceTheme)};
   box-shadow: ${({ $deviceTheme }) =>
     $deviceTheme === "u2"
-      ? "inset 0 0 2.4em rgba(0, 0, 0, 0.88), inset 0 1px 2px rgba(255, 255, 255, 0.14)"
-      : "inset 0 0 2.4em rgba(40, 44, 50, 0.78), inset 0 2px 3px rgba(255, 255, 255, 0.75)"};
+      ? "inset 0 0 2.6em rgba(0, 0, 0, 0.94), inset 0 1px 2px rgba(255, 255, 255, 0.1)"
+      : "inset 0 0 2.6em rgba(24, 28, 34, 0.78), inset 0 2px 3px rgba(255, 255, 255, 0.45)"};
 
   ${Screen.SM.MediaQuery} {
     transform: rotateY(180deg) translateZ(16px);
