@@ -1,5 +1,6 @@
 import { AlbumView } from "./AlbumView";
 import { AlbumsView } from "./AlbumsView";
+import { AllResultsView } from "./AllResultsView";
 import { ArtistView } from "./ArtistView";
 import { ArtistsView } from "./ArtistsView";
 import { CoverFlowView } from "./CoverFlowView";
@@ -7,6 +8,9 @@ import { DiscoverView } from "./DiscoverView";
 import { BrickGameView } from "./BrickGameView";
 import { GamesView } from "./GamesView";
 import { HomeView } from "./HomeView";
+import { LocalImportView } from "./LocalImportView";
+import { LocalMusicView } from "./LocalMusicView";
+import { LocalPlaylistsView } from "./LocalPlaylistsView";
 import { MusicView } from "./MusicView";
 import { NowPlayingView } from "./NowPlayingView";
 import { PlaylistView } from "./PlaylistView";
@@ -27,10 +31,14 @@ export const VIEW_REGISTRY = {
   albums: AlbumsView.viewConfig,
   album: AlbumView.viewConfig,
   songs: SongsView.viewConfig,
+  localMusic: LocalMusicView.viewConfig,
+  localPlaylists: LocalPlaylistsView.viewConfig,
+  localImport: LocalImportView.viewConfig,
   nowPlaying: NowPlayingView.viewConfig,
   playlists: PlaylistsView.viewConfig,
   playlist: PlaylistView.viewConfig,
   search: SearchView.viewConfig,
+  allResults: AllResultsView.viewConfig,
   discover: DiscoverView.viewConfig,
   coverFlow: CoverFlowView.viewConfig,
   brickGame: BrickGameView.viewConfig,

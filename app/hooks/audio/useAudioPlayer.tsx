@@ -22,6 +22,9 @@ const defaultPlaybackInfoState = {
   duration: 0,
 };
 
+const isLocalSong = (song?: MediaApi.Song): boolean =>
+  Boolean(song?.isLocal || song?.url?.startsWith("blob:"));
+
 const extractSongsFromQueueOptions = (
   queueOptions: MediaApi.QueueOptions
 ): MediaApi.Song[] =>
@@ -98,6 +101,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   nowPlayingIdRef.current = nowPlayingItem?.id;
   const isPlayingAdRef = useRef(false);
   const keepAliveAudioRef = useRef<HTMLAudioElement | null>(null);
+  const localAudioRef = useRef<HTMLAudioElement | null>(null);
+  const nowPlayingIsLocalRef = useRef(false);
+  nowPlayingIsLocalRef.current = isLocalSong(nowPlayingItem);
+  const volumeRef = useRef(volume);
+  volumeRef.current = volume;
 
   const startKeepAliveAudio = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -160,7 +168,28 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       if (!song) return;
       userPausedAtRef.current = 0;
       isPlayingAdRef.current = false;
-      startKeepAliveAudio();
+      const local = isLocalSong(song);
+      nowPlayingIsLocalRef.current = local;
+
+      if (local) {
+        sendYoutubeCommand("pauseVideo");
+        startKeepAliveAudio();
+        const audio = localAudioRef.current;
+        if (audio) {
+          audio.src = song.url;
+          audio.volume = volumeRef.current;
+          audio.currentTime = 0;
+          void audio.play().catch(() => {});
+        }
+      } else {
+        if (localAudioRef.current) {
+          localAudioRef.current.pause();
+          localAudioRef.current.removeAttribute("src");
+          localAudioRef.current.load();
+        }
+        startKeepAliveAudio();
+      }
+
       youtubeStartedAt.current = Date.now();
       setNowPlayingItem({
         ...song,
@@ -170,11 +199,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       setPlaybackInfo({
         ...defaultPlaybackInfoState,
         isPlaying: true,
-        isLoading: true,
+        isLoading: !local,
         duration: song.duration,
       });
     },
-    [startKeepAliveAudio]
+    [sendYoutubeCommand, startKeepAliveAudio]
   );
 
   const play = useCallback(
@@ -196,7 +225,12 @@ export const AudioPlayerProvider = ({ children }: Props) => {
 
       // Mimic YouTube Music: when playing a single track (e.g. from Search or Discover),
       // populate the Up Next radio queue behind the scenes.
-      if (songs.length === 1 && !queueOptions.album && !queueOptions.playlist) {
+      if (
+        songs.length === 1 &&
+        !isLocalSong(songs[0]) &&
+        !queueOptions.album &&
+        !queueOptions.playlist
+      ) {
         const seedId = songs[0].id;
         void fetchYoutubeMusic<MediaApi.Song[]>("upnext", { id: seedId })
           .then((upNextSongs) => {
@@ -291,7 +325,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   const pause = useCallback(async () => {
     userPausedAtRef.current = Date.now();
     stopKeepAliveAudio();
-    sendYoutubeCommand("pauseVideo");
+    if (nowPlayingIsLocalRef.current) {
+      localAudioRef.current?.pause();
+    } else {
+      sendYoutubeCommand("pauseVideo");
+    }
     youtubeStartedAt.current = undefined;
     setPlaybackInfo((state) => ({
       ...state,
@@ -306,7 +344,15 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     }
 
     const currentlyPlaying = isPlayingRef.current;
-    sendYoutubeCommand(currentlyPlaying ? "pauseVideo" : "playVideo");
+    if (nowPlayingIsLocalRef.current) {
+      if (currentlyPlaying) {
+        localAudioRef.current?.pause();
+      } else {
+        void localAudioRef.current?.play().catch(() => {});
+      }
+    } else {
+      sendYoutubeCommand(currentlyPlaying ? "pauseVideo" : "playVideo");
+    }
     if (currentlyPlaying) {
       userPausedAtRef.current = Date.now();
       stopKeepAliveAudio();
@@ -346,7 +392,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       } else if (repeatMode === "all" && youtubeQueue.current.length) {
         syncQueueState(youtubeQueue.current, 0);
         playSongAt(youtubeQueue.current, 0);
-      } else {
+      } else if (!isLocalSong(nowPlayingItem)) {
         const nextSongs = await fetchYoutubeMusic<MediaApi.Song[]>("upnext", {
           id: nowPlayingItem.id,
         });
@@ -391,7 +437,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         syncQueueState(youtubeQueue.current, previousPosition);
         playSongAt(youtubeQueue.current, previousPosition);
       } else {
-        sendYoutubeCommand("seekTo", [0, true]);
+        if (nowPlayingIsLocalRef.current && localAudioRef.current) {
+          localAudioRef.current.currentTime = 0;
+        } else {
+          sendYoutubeCommand("seekTo", [0, true]);
+        }
         youtubeStartedAt.current = Date.now();
         setPlaybackInfo((state) => ({
           ...state,
@@ -438,7 +488,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
 
   const seekToTime = useCallback(
     async (time: number) => {
-      sendYoutubeCommand("seekTo", [time, true]);
+      if (nowPlayingIsLocalRef.current && localAudioRef.current) {
+        localAudioRef.current.currentTime = time;
+      } else {
+        sendYoutubeCommand("seekTo", [time, true]);
+      }
       youtubeStartedAt.current = Date.now();
       setPlaybackInfo((state) => ({
         ...state,
@@ -452,6 +506,9 @@ export const AudioPlayerProvider = ({ children }: Props) => {
 
   const handleChangeVolume = useCallback(
     (newVolume: number) => {
+      if (localAudioRef.current) {
+        localAudioRef.current.volume = newVolume;
+      }
       sendYoutubeCommand("setVolume", [Math.round(newVolume * 100)]);
       localStorage.setItem(VOLUME_KEY, `${newVolume}`);
       setVolume(newVolume);
@@ -461,6 +518,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
 
   const reset = useCallback(() => {
     stopKeepAliveAudio();
+    if (localAudioRef.current) {
+      localAudioRef.current.pause();
+      localAudioRef.current.removeAttribute("src");
+      localAudioRef.current.load();
+    }
     sendYoutubeCommand("stopVideo");
     syncQueueState([], 0);
     youtubeStartedAt.current = undefined;
@@ -712,7 +774,9 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     if (nowPlayingItem) {
       ms.metadata = new MediaMetadata({
         title: nowPlayingItem.name,
-        artist: nowPlayingItem.artistName ?? "YouTube Music",
+        artist:
+          nowPlayingItem.artistName ??
+          (isLocalSong(nowPlayingItem) ? "Local File" : "YouTube Music"),
         album: nowPlayingItem.albumName ?? "",
         artwork: nowPlayingItem.artwork?.url
           ? [{ src: nowPlayingItem.artwork.url }]
@@ -782,7 +846,84 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       }}
     >
       {children}
-      {nowPlayingItem && (
+      <audio
+        ref={localAudioRef}
+        preload="auto"
+        style={{ display: "none" }}
+        onLoadedMetadata={(e) => {
+          if (!nowPlayingIsLocalRef.current) return;
+          const audio = e.currentTarget;
+          const dur =
+            Number.isFinite(audio.duration) && audio.duration > 0
+              ? audio.duration
+              : 0;
+          if (dur > 0) {
+            setPlaybackInfo((prev) => ({
+              ...prev,
+              duration: dur,
+              timeRemaining: Math.max(Math.round(dur - audio.currentTime), 0),
+              percent: (audio.currentTime / dur) * 100,
+            }));
+          }
+        }}
+        onTimeUpdate={(e) => {
+          if (!nowPlayingIsLocalRef.current) return;
+          const audio = e.currentTarget;
+          const cur = audio.currentTime || 0;
+          const dur =
+            Number.isFinite(audio.duration) && audio.duration > 0
+              ? audio.duration
+              : 0;
+          setPlaybackInfo((prev) => {
+            const effectiveDur = dur > 0 ? dur : prev.duration;
+            return {
+              ...prev,
+              currentTime: cur,
+              duration: effectiveDur,
+              timeRemaining: Math.max(
+                Math.round(effectiveDur) - Math.floor(cur),
+                0
+              ),
+              percent: effectiveDur > 0 ? (cur / effectiveDur) * 100 : 0,
+            };
+          });
+        }}
+        onPlay={() => {
+          if (!nowPlayingIsLocalRef.current) return;
+          setPlaybackInfo((prev) => ({
+            ...prev,
+            isPlaying: true,
+            isPaused: false,
+            isLoading: false,
+          }));
+        }}
+        onPause={(e) => {
+          if (!nowPlayingIsLocalRef.current || e.currentTarget.ended) return;
+          setPlaybackInfo((prev) => ({
+            ...prev,
+            isPlaying: false,
+            isPaused: true,
+          }));
+        }}
+        onWaiting={() => {
+          if (!nowPlayingIsLocalRef.current) return;
+          setPlaybackInfo((prev) => ({ ...prev, isLoading: true }));
+        }}
+        onCanPlay={() => {
+          if (!nowPlayingIsLocalRef.current) return;
+          setPlaybackInfo((prev) => ({ ...prev, isLoading: false }));
+        }}
+        onEnded={() => {
+          if (!nowPlayingIsLocalRef.current) return;
+          if (repeatMode === "one" && localAudioRef.current) {
+            localAudioRef.current.currentTime = 0;
+            void localAudioRef.current.play().catch(() => {});
+          } else {
+            void skipNext();
+          }
+        }}
+      />
+      {nowPlayingItem && !isLocalSong(nowPlayingItem) && (
         <iframe
           key={nowPlayingItem.id}
           id="youtube-music-player"

@@ -37,6 +37,7 @@ declare namespace MediaApi {
     artistName?: string;
     duration: number;
     id: string;
+    isLocal?: boolean;
     name: string;
     trackNumber: number;
     url: string;
