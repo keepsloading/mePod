@@ -6,6 +6,18 @@ const canUseVibrate =
   typeof navigator !== "undefined" && "vibrate" in navigator;
 
 /**
+ * Triggers a two-beat physical haptic pulse synced to flipping the iPod body:
+ * a light lift tap followed by a weighted settle thump as the case lands.
+ */
+export const triggerFlipHaptics = (): void => {
+  if (canUseVibrate) {
+    navigator.vibrate([14, 280, 22]);
+    return;
+  }
+  haptic();
+};
+
+/**
  * Provides haptic feedback for user interactions.
  *
  * Uses ios-haptics library for button clicks (iOS 17.4+ Taptic Engine with automatic

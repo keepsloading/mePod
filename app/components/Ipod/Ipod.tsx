@@ -8,13 +8,20 @@ import {
   useYoutubeMusic,
   YouTubeMusicProvider,
 } from "@/hooks";
+import { playClickSound, playFlipSound } from "@/utils/clickSound";
+import { triggerFlipHaptics } from "@/hooks/useHapticFeedback";
 import { APP_URL } from "@/utils/constants/api";
 import { ClickWheel, ViewManager } from "@/components";
+import BackCase from "@/components/BackCase";
 import {
+  BackShell,
+  FlipCaseButton,
   ScreenContainer,
   ClickWheelContainer,
   MouseControlButton,
   Shell,
+  ShellFlipWrapper,
+  ShellFlipper,
   Sticker,
   Sticker2,
   Sticker3,
@@ -146,54 +153,124 @@ const Ipod = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <GlobalStyles />
-      <MouseControlButton
-        type="button"
-        $active={mouseControlEnabled}
-        aria-label={
-          mouseControlEnabled
-            ? "Disable mouse hover control"
-            : "Enable mouse hover control"
-        }
-        aria-pressed={mouseControlEnabled}
-        title={
-          mouseControlEnabled
-            ? "Mouse control on · Esc to turn off"
-            : "Mouse control off · Click to turn on"
-        }
-        onClick={() => setMouseControlEnabled((enabled) => !enabled)}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="19"
-          height="19"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 3v18l5-5 3 6 3-1.5-3-6 7-.5L5 3Z" />
-        </svg>
-      </MouseControlButton>
       <SettingsProvider>
         <ViewContextProvider>
           <YouTubeMusicProvider>
             <StartupGate>
               <AudioPlayerProvider>
                 <SettingsContext.Consumer>
-                  {([{ deviceTheme }]) => (
-                    <Shell $deviceTheme={deviceTheme}>
-                      <Sticker $deviceTheme={deviceTheme} />
-                      <Sticker2 $deviceTheme={deviceTheme} />
-                      <Sticker3 $deviceTheme={deviceTheme} />
-                      <ScreenContainer>
-                        <ViewManager />
-                      </ScreenContainer>
-                      <ClickWheelContainer>
-                        <ClickWheel mouseControlEnabled={mouseControlEnabled} />
-                      </ClickWheelContainer>
-                    </Shell>
+                  {([{ deviceTheme, deviceSide, clickSoundEnabled }, setSettings]) => (
+                    <>
+                      <MouseControlButton
+                        type="button"
+                        $active={mouseControlEnabled}
+                        aria-label={
+                          mouseControlEnabled
+                            ? "Disable mouse hover control"
+                            : "Enable mouse hover control"
+                        }
+                        aria-pressed={mouseControlEnabled}
+                        title={
+                          mouseControlEnabled
+                            ? "Mouse control on · Esc to turn off"
+                            : "Mouse control off · Click to turn on"
+                        }
+                        onClick={() => {
+                          if (clickSoundEnabled) {
+                            playClickSound();
+                          }
+                          setMouseControlEnabled((enabled) => !enabled);
+                        }}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="8.5" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </MouseControlButton>
+                      <FlipCaseButton
+                        type="button"
+                        $active={deviceSide === "back"}
+                        aria-label={
+                          deviceSide === "back"
+                            ? "Flip to front"
+                            : "Flip to back"
+                        }
+                        aria-pressed={deviceSide === "back"}
+                        title={
+                          deviceSide === "back"
+                            ? "Flip to front"
+                            : "Flip to back"
+                        }
+                        onClick={() =>
+                          setSettings((prev) => {
+                            const nextSide =
+                              prev.deviceSide === "back" ? "front" : "back";
+                            if (prev.clickSoundEnabled) {
+                              playFlipSound(
+                                nextSide === "back" ? "toBack" : "toFront"
+                              );
+                            }
+                            if (prev.hapticsEnabled) {
+                              triggerFlipHaptics();
+                            }
+                            return {
+                              ...prev,
+                              deviceSide: nextSide,
+                            };
+                          })
+                        }
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M17 3l3 3-3 3" />
+                          <path d="M4 11V9a3 3 0 0 1 3-3h13" />
+                          <path d="M7 21l-3-3 3-3" />
+                          <path d="M20 13v2a3 3 0 0 1-3 3H4" />
+                        </svg>
+                      </FlipCaseButton>
+                      <ShellFlipWrapper>
+                        <ShellFlipper $flipped={deviceSide === "back"}>
+                          <Shell
+                            $deviceTheme={deviceTheme}
+                            $hidden={deviceSide === "back"}
+                          >
+                            <Sticker $deviceTheme={deviceTheme} />
+                            <Sticker2 $deviceTheme={deviceTheme} />
+                            <Sticker3 $deviceTheme={deviceTheme} />
+                            <ScreenContainer>
+                              <ViewManager />
+                            </ScreenContainer>
+                            <ClickWheelContainer>
+                              <ClickWheel
+                                mouseControlEnabled={mouseControlEnabled}
+                              />
+                            </ClickWheelContainer>
+                          </Shell>
+                          <BackShell $hidden={deviceSide !== "back"}>
+                            <BackCase />
+                          </BackShell>
+                        </ShellFlipper>
+                      </ShellFlipWrapper>
+                    </>
                   )}
                 </SettingsContext.Consumer>
               </AudioPlayerProvider>

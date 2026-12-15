@@ -6,12 +6,15 @@ import {
   useState,
 } from "react";
 import { ColorScheme } from "@/utils/colorScheme";
+import { playFlipSound } from "@/utils/clickSound";
+import { triggerFlipHaptics } from "@/hooks/useHapticFeedback";
 import { SELECTED_SERVICE_KEY } from "@/utils/service";
 import { DeviceThemeName } from "@/utils/themes";
 
 type StreamingService = "apple" | "spotify" | "youtube";
 export type ShuffleMode = "off" | "songs" | "albums";
 export type RepeatMode = "off" | "one" | "all";
+export type DeviceSide = "front" | "back";
 
 export const VOLUME_KEY = "ipodVolume";
 export const COLOR_SCHEME_KEY = "ipodColorScheme";
@@ -20,6 +23,8 @@ export const SHUFFLE_MODE_KEY = "ipodShuffleMode";
 export const REPEAT_MODE_KEY = "ipodRepeatMode";
 export const HAPTICS_ENABLED_KEY = "ipodHapticsEnabled";
 export const CLICK_SOUND_ENABLED_KEY = "ipodClickSoundEnabled";
+export const DEVICE_NAME_KEY = "ipodDeviceName";
+export const DEFAULT_DEVICE_NAME = "mePod";
 
 export interface SettingsState {
   service?: StreamingService;
@@ -29,10 +34,12 @@ export interface SettingsState {
   isOffline: boolean;
   colorScheme: ColorScheme;
   deviceTheme: DeviceThemeName;
+  deviceSide: DeviceSide;
   shuffleMode: ShuffleMode;
   repeatMode: RepeatMode;
   hapticsEnabled: boolean;
   clickSoundEnabled: boolean;
+  deviceName: string;
 }
 
 type SettingsContextType = [
@@ -53,10 +60,12 @@ export type SettingsHook = SettingsState & {
   setService: (service?: StreamingService) => void;
   setColorScheme: (colorScheme?: ColorScheme) => void;
   setDeviceTheme: (deviceTheme: DeviceThemeName) => void;
+  setDeviceSide: (deviceSide: DeviceSide) => void;
   setShuffleMode: (mode: ShuffleMode) => void;
   setRepeatMode: (mode: RepeatMode) => void;
   setHapticsEnabled: (enabled: boolean) => void;
   setClickSoundEnabled: (enabled: boolean) => void;
+  setDeviceName: (name: string) => void;
 };
 
 export const useSettings = (): SettingsHook => {
@@ -127,7 +136,16 @@ export const useSettings = (): SettingsHook => {
 
         localStorage.setItem(COLOR_SCHEME_KEY, `${updatedColorScheme}`);
 
-        return {
+        const setDeviceName = useCallback(
+    (name: string) => {
+      const normalized = name.trim() || DEFAULT_DEVICE_NAME;
+      setState((prevState) => ({ ...prevState, deviceName: normalized }));
+      localStorage.setItem(DEVICE_NAME_KEY, normalized);
+    },
+    [setState]
+  );
+
+  return {
           ...prevState,
           colorScheme: updatedColorScheme,
         };
@@ -168,6 +186,41 @@ export const useSettings = (): SettingsHook => {
     [setState]
   );
 
+  const setDeviceSide = useCallback(
+    (deviceSide: DeviceSide) => {
+      setState((prevState) => {
+        if (prevState.deviceSide !== deviceSide) {
+          if (prevState.clickSoundEnabled) {
+            playFlipSound(deviceSide === "back" ? "toBack" : "toFront");
+          }
+          if (prevState.hapticsEnabled) {
+            triggerFlipHaptics();
+          }
+        }
+        const setDeviceName = useCallback(
+    (name: string) => {
+      const normalized = name.trim() || DEFAULT_DEVICE_NAME;
+      setState((prevState) => ({ ...prevState, deviceName: normalized }));
+      localStorage.setItem(DEVICE_NAME_KEY, normalized);
+    },
+    [setState]
+  );
+
+  return { ...prevState, deviceSide };
+      });
+    },
+    [setState]
+  );
+
+  const setDeviceName = useCallback(
+    (name: string) => {
+      const normalized = name.trim() || DEFAULT_DEVICE_NAME;
+      setState((prevState) => ({ ...prevState, deviceName: normalized }));
+      localStorage.setItem(DEVICE_NAME_KEY, normalized);
+    },
+    [setState]
+  );
+
   return {
     ...state,
     isAuthorized:
@@ -180,10 +233,12 @@ export const useSettings = (): SettingsHook => {
     setService,
     setColorScheme,
     setDeviceTheme,
+    setDeviceSide,
     setShuffleMode,
     setRepeatMode,
     setHapticsEnabled,
     setClickSoundEnabled,
+    setDeviceName,
   };
 };
 
@@ -200,10 +255,12 @@ export const SettingsProvider = ({ children }: Props) => {
     service: undefined,
     colorScheme: "default",
     deviceTheme: "silver",
+    deviceSide: "front",
     shuffleMode: "off",
     repeatMode: "off",
     hapticsEnabled: true,
     clickSoundEnabled: true,
+    deviceName: DEFAULT_DEVICE_NAME,
   });
 
   const handleMount = useCallback(() => {
@@ -224,6 +281,8 @@ export const SettingsProvider = ({ children }: Props) => {
       hapticsEnabled: localStorage.getItem(HAPTICS_ENABLED_KEY) !== "false", // Default to true
       clickSoundEnabled:
         localStorage.getItem(CLICK_SOUND_ENABLED_KEY) !== "false", // Default to true
+      deviceName:
+        localStorage.getItem(DEVICE_NAME_KEY)?.trim() || DEFAULT_DEVICE_NAME,
     }));
   }, []);
 
