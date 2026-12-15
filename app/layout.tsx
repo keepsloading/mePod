@@ -30,9 +30,10 @@ export const metadata: Metadata = {
   },
   icons: [
     {
-      rel: "apple-touch-icon",
-      sizes: "180x180",
-      url: `${getRootAppUrl()}/apple-touch-icon.png`,
+      rel: "icon",
+      type: "image/png",
+      sizes: "192x192",
+      url: `${getRootAppUrl()}/android-chrome-192x192.png`,
     },
     {
       rel: "icon",
@@ -41,10 +42,9 @@ export const metadata: Metadata = {
       url: `${getRootAppUrl()}/favicon-32x32.png`,
     },
     {
-      rel: "icon",
-      type: "image/png",
-      sizes: "16x16",
-      url: `${getRootAppUrl()}/favicon-16x16.png`,
+      rel: "apple-touch-icon",
+      sizes: "180x180",
+      url: `${getRootAppUrl()}/apple-touch-icon.png`,
     },
     {
       rel: "shortcut icon",

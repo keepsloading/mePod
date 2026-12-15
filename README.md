@@ -1,6 +1,6 @@
 # mePod
 
-A retro click-wheel music player for the web, powered by YouTube Music.
+A retro click-wheel music player for the web inspired by the **iPod Classic (6th generation)** and powered by YouTube Music.
 
 ![mePod Demo](https://raw.githubusercontent.com/keepsloading/mePod/master/public/mepod-demo.gif)
 
