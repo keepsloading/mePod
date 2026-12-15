@@ -15,13 +15,21 @@ import { ClickWheel, ViewManager } from "@/components";
 import BackCase from "@/components/BackCase";
 import {
   BackShell,
+  DockSlot,
   FlipCaseButton,
+  HeadphoneJack,
+  HoldSwitch,
+  MidChassisSlice,
   ScreenContainer,
   ClickWheelContainer,
   MouseControlButton,
   Shell,
   ShellFlipWrapper,
   ShellFlipper,
+  SideEdgeBottom,
+  SideEdgeLeft,
+  SideEdgeRight,
+  SideEdgeTop,
   Sticker,
   Sticker2,
   Sticker3,
@@ -271,6 +279,18 @@ const Ipod = () => {
                           >
                             <BackCase />
                           </BackShell>
+                          <MidChassisSlice $deviceTheme={deviceTheme} $z={4.5} />
+                          <MidChassisSlice $deviceTheme={deviceTheme} $z={0} />
+                          <MidChassisSlice $deviceTheme={deviceTheme} $z={-4.5} />
+                          <SideEdgeLeft $deviceTheme={deviceTheme} />
+                          <SideEdgeRight $deviceTheme={deviceTheme} />
+                          <SideEdgeTop $deviceTheme={deviceTheme}>
+                            <HoldSwitch />
+                            <HeadphoneJack />
+                          </SideEdgeTop>
+                          <SideEdgeBottom $deviceTheme={deviceTheme}>
+                            <DockSlot />
+                          </SideEdgeBottom>
                         </ShellFlipper>
                       </ShellFlipWrapper>
                     </>

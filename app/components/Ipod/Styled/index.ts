@@ -133,9 +133,11 @@ export const Shell = styled(BaseShell)<{
   $hidden?: boolean;
 }>`
   background: ${({ $deviceTheme }) => getTheme($deviceTheme).body.background};
+  transform: translateZ(9px);
   pointer-events: ${({ $hidden }) => ($hidden ? "none" : "auto")};
 
   ${Screen.SM.MediaQuery} {
+    transform: none;
     padding: max(env(safe-area-inset-top), 14px) 16px
       max(env(safe-area-inset-bottom), 14px);
     justify-content: space-between;
@@ -183,17 +185,174 @@ const getBackShellBackground = (deviceTheme: DeviceThemeName) => {
   }
 };
 
+const getSideEdgeGradient = (
+  deviceTheme: DeviceThemeName,
+  axis: "vertical" | "horizontal"
+) => {
+  const angle = axis === "vertical" ? "90deg" : "180deg";
+  switch (deviceTheme) {
+    case "u2":
+      return `linear-gradient(
+        ${angle},
+        #16191f 0%,
+        #323946 32%,
+        #515b6d 50%,
+        #2b313c 72%,
+        #101216 100%
+      )`;
+    case "mnelia":
+      return `linear-gradient(
+        ${angle},
+        #7661ad 0%,
+        #b696d6 35%,
+        #e5c9e8 50%,
+        #a885ca 75%,
+        #68549b 100%
+      )`;
+    case "black":
+    default:
+      // Authentic iPod Classic split-bevel edge: anodized front lip -> mirror stainless-steel band
+      return `linear-gradient(
+        ${angle},
+        #8a929b 0%,
+        #e4e8ec 28%,
+        #ffffff 50%,
+        #cfd5dc 72%,
+        #7f8790 100%
+      )`;
+  }
+};
+
 export const BackShell = styled(BaseShell)<{
   $deviceTheme: DeviceThemeName;
   $hidden?: boolean;
 }>`
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(9px);
   pointer-events: ${({ $hidden }) => ($hidden ? "none" : "auto")};
   background: ${({ $deviceTheme }) => getBackShellBackground($deviceTheme)};
   box-shadow: ${({ $deviceTheme }) =>
     $deviceTheme === "u2"
       ? "inset 0 0 2.4em rgba(0, 0, 0, 0.88), inset 0 1px 2px rgba(255, 255, 255, 0.14)"
       : "inset 0 0 2.4em rgba(40, 44, 50, 0.78), inset 0 2px 3px rgba(255, 255, 255, 0.75)"};
+
+  ${Screen.SM.MediaQuery} {
+    transform: rotateY(180deg);
+  }
+`;
+
+const BaseSideEdge = styled.div<{ $deviceTheme: DeviceThemeName }>`
+  position: absolute;
+  pointer-events: none;
+  backface-visibility: visible;
+  border-radius: 0;
+
+  ${Screen.SM.MediaQuery} {
+    display: none;
+  }
+`;
+
+export const MidChassisSlice = styled.div<{
+  $deviceTheme: DeviceThemeName;
+  $z: number;
+}>`
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  pointer-events: none;
+  transform: translateZ(${({ $z }) => `${$z}px`});
+  background: ${({ $deviceTheme }) =>
+    $deviceTheme === "u2"
+      ? "#1e232a"
+      : $deviceTheme === "mnelia"
+        ? "#8c72b8"
+        : "#b7bec6"};
+
+  ${Screen.SM.MediaQuery} {
+    display: none;
+  }
+`;
+
+export const SideEdgeLeft = styled(BaseSideEdge)`
+  top: 29px;
+  bottom: 29px;
+  left: -9px;
+  width: 18px;
+  transform-origin: center;
+  transform: rotateY(-90deg);
+  background: ${({ $deviceTheme }) =>
+    getSideEdgeGradient($deviceTheme, "vertical")};
+  box-shadow:
+    inset 0 8px 12px rgba(0, 0, 0, 0.25),
+    inset 0 -8px 12px rgba(0, 0, 0, 0.28);
+`;
+
+export const SideEdgeRight = styled(BaseSideEdge)`
+  top: 29px;
+  bottom: 29px;
+  right: -9px;
+  width: 18px;
+  transform-origin: center;
+  transform: rotateY(90deg);
+  background: ${({ $deviceTheme }) =>
+    getSideEdgeGradient($deviceTheme, "vertical")};
+  box-shadow:
+    inset 0 8px 12px rgba(0, 0, 0, 0.25),
+    inset 0 -8px 12px rgba(0, 0, 0, 0.28);
+`;
+
+export const SideEdgeTop = styled(BaseSideEdge)`
+  left: 29px;
+  right: 29px;
+  top: -9px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px;
+  transform-origin: center;
+  transform: rotateX(90deg);
+  background: ${({ $deviceTheme }) =>
+    getSideEdgeGradient($deviceTheme, "horizontal")};
+`;
+
+export const SideEdgeBottom = styled(BaseSideEdge)`
+  left: 29px;
+  right: 29px;
+  bottom: -9px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  transform: rotateX(-90deg);
+  background: ${({ $deviceTheme }) =>
+    getSideEdgeGradient($deviceTheme, "horizontal")};
+`;
+
+export const HoldSwitch = styled.div`
+  width: 24px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #d8dfe6 0%, #9aa2ab 100%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45);
+`;
+
+export const HeadphoneJack = styled.div`
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #141619;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+`;
+
+export const DockSlot = styled.div`
+  width: 56px;
+  height: 6px;
+  border-radius: 2px;
+  background: #1b1e23;
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.3);
 `;
 
 export const ScreenContainer = styled.div`

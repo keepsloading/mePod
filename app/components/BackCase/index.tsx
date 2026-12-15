@@ -11,9 +11,12 @@ interface BackplatePalette {
   etchColor: string;
   etchBorder: string;
   etchShadow: string;
+  etchOpacity: number;
+  blendMode: string;
   checkCutout: string;
   u2BadgeBg: string;
   u2BadgeText: string;
+  rimHighlight: string;
 }
 
 const getBackplatePalette = (theme: DeviceThemeName): BackplatePalette => {
@@ -21,31 +24,40 @@ const getBackplatePalette = (theme: DeviceThemeName): BackplatePalette => {
     case "u2":
       return {
         etchColor: "#c5cdd5",
-        etchBorder: "rgba(197, 205, 213, 0.68)",
-        etchShadow: "0 -1px 0 rgba(0, 0, 0, 0.55)",
+        etchBorder: "rgba(197, 205, 213, 0.55)",
+        etchShadow: "0 -1px 0 rgba(0, 0, 0, 0.65)",
+        etchOpacity: 0.82,
+        blendMode: "screen",
         checkCutout: "#20252d",
         u2BadgeBg: "#c5cdd5",
         u2BadgeText: "#1c2027",
+        rimHighlight: "rgba(255, 255, 255, 0.14)",
       };
     case "mnelia":
       return {
         etchColor: "#f3eaf8",
-        etchBorder: "rgba(243, 234, 248, 0.72)",
+        etchBorder: "rgba(243, 234, 248, 0.6)",
         etchShadow: "0 1px 0 rgba(74, 42, 92, 0.35)",
+        etchOpacity: 0.85,
+        blendMode: "screen",
         checkCutout: "#8c72b8",
         u2BadgeBg: "#f3eaf8",
         u2BadgeText: "#6d5aa3",
+        rimHighlight: "rgba(255, 255, 255, 0.35)",
       };
     case "black":
     default:
       // Native iPod Classic 6th Gen silver stainless-steel laser etching
       return {
-        etchColor: "#8b96a0",
-        etchBorder: "rgba(139, 150, 160, 0.72)",
-        etchShadow: "0 1px 0 rgba(255, 255, 255, 0.7)",
+        etchColor: "#7e8994",
+        etchBorder: "rgba(126, 137, 148, 0.62)",
+        etchShadow: "0 1px 0 rgba(255, 255, 255, 0.72)",
+        etchOpacity: 0.78,
+        blendMode: "multiply",
         checkCutout: "#eef1f4",
-        u2BadgeBg: "#8b96a0",
+        u2BadgeBg: "#7e8994",
         u2BadgeText: "#f4f6f8",
+        rimHighlight: "rgba(255, 255, 255, 0.65)",
       };
   }
 };
@@ -58,16 +70,23 @@ const BackPanel = styled.div<{ $palette: BackplatePalette }>`
   justify-content: flex-end;
   width: 100%;
   height: 100%;
-  padding: 28px 34px 26px;
+  padding: 28px 34px 24px;
   color: ${({ $palette }) => $palette.etchColor};
   text-shadow: ${({ $palette }) => $palette.etchShadow};
+  box-shadow: inset 0 0 0 1px ${({ $palette }) => $palette.rimHighlight};
+  border-radius: inherit;
   user-select: none;
   cursor: pointer;
 `;
 
-const CenterGroup = styled.div`
+const EtchLayer = styled.div<{ $palette: BackplatePalette }>`
+  opacity: ${({ $palette }) => $palette.etchOpacity};
+  mix-blend-mode: ${({ $palette }) => $palette.blendMode};
+`;
+
+const CenterGroup = styled(EtchLayer)`
   position: absolute;
-  top: 46%;
+  top: 43%;
   left: 50%;
   transform: translate(-50%, -50%);
   display: flex;
@@ -77,8 +96,8 @@ const CenterGroup = styled.div`
 `;
 
 const BrandLogo = styled.div<{ $maskUrl: string; $color: string }>`
-  height: 65px;
-  width: 152px;
+  height: 62px;
+  width: 146px;
   background-color: ${({ $color }) => $color};
   -webkit-mask: url(${({ $maskUrl }) => $maskUrl}) center / contain no-repeat;
   mask: url(${({ $maskUrl }) => $maskUrl}) center / contain no-repeat;
@@ -87,7 +106,7 @@ const BrandLogo = styled.div<{ $maskUrl: string; $color: string }>`
 const SpecialEdition = styled.div`
   margin-top: 10px;
   font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.03em;
 `;
@@ -95,49 +114,47 @@ const SpecialEdition = styled.div`
 const U2Badge = styled.div<{ $bg: string; $text: string }>`
   margin-top: 8px;
   padding: 2px 10px;
-  border-radius: 7px;
+  border-radius: 6px;
   background: ${({ $bg }) => $bg};
   color: ${({ $text }) => $text};
   text-shadow: none;
   font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: 0.04em;
 `;
 
-const BottomGroup = styled.div`
+const BottomGroup = styled(EtchLayer)`
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
   max-width: 286px;
-  gap: 14px;
+  gap: 11px;
 `;
 
 const StorageBadge = styled.div<{ $borderColor: string }>`
-  padding: 3px 12px;
-  border-radius: 8px;
-  border: 2px solid ${({ $borderColor }) => $borderColor};
+  padding: 2.5px 11px;
+  border-radius: 7px;
+  border: 1.5px solid ${({ $borderColor }) => $borderColor};
   font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
 `;
 
 const Footer = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: max-content;
   gap: 1.5px;
   text-align: center;
   font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 8.5px;
+  font-weight: 400;
   line-height: 1.3;
-  letter-spacing: -0.01em;
-  transform: scale(0.78);
-  transform-origin: center;
+  letter-spacing: 0.01em;
+  opacity: 0.88;
 `;
 
 const BadgeRow = styled.div`
@@ -145,6 +162,7 @@ const BadgeRow = styled.div`
   align-items: center;
   justify-content: center;
   gap: 16px;
+  opacity: 0.92;
 `;
 
 const BackCase = () => {
@@ -177,7 +195,7 @@ const BackCase = () => {
         }
       }}
     >
-      <CenterGroup>
+      <CenterGroup $palette={palette}>
         <BrandLogo
           role="img"
           aria-label="mePod"
@@ -193,7 +211,7 @@ const BackCase = () => {
           </>
         )}
       </CenterGroup>
-      <BottomGroup>
+      <BottomGroup $palette={palette}>
         {!isU2 && (
           <StorageBadge $borderColor={palette.etchBorder}>160GB</StorageBadge>
         )}
@@ -203,69 +221,69 @@ const BackCase = () => {
           <span>MIT License © 2026 mePod Classic</span>
         </Footer>
         <BadgeRow aria-hidden="true">
-          {/* MP monogram */}
-          <svg viewBox="0 0 28 24" width="24" height="20" fill="none">
+          {/* Sharp geometric MP regulatory mark */}
+          <svg viewBox="0 0 28 20" width="22" height="16" fill="none">
             <path
-              d="M3 20V4l5.5 8L14 4v16"
+              d="M2.5 17.5V2.5L8.5 11.5L14.5 2.5V17.5"
               stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              strokeWidth="1.7"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
             />
             <path
-              d="M17 20V4h5a4.5 4.5 0 0 1 0 9h-5"
+              d="M17.5 17.5V2.5H22.2C24.4 2.5 25.8 3.9 25.8 6.1C25.8 8.3 24.4 9.7 22.2 9.7H17.5"
               stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {/* ME arc mark */}
-          <svg viewBox="0 0 28 24" width="24" height="20" fill="none">
-            <path
-              d="M12 5a7 7 0 1 0 0 14"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M25 5a7 7 0 1 0 0 14M18 12h6"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
+              strokeWidth="1.7"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
             />
           </svg>
-          {/* WEB framed badge */}
-          <svg viewBox="0 0 38 24" width="32" height="20" fill="none">
+          {/* Crisp CE-style mark */}
+          <svg viewBox="0 0 28 20" width="22" height="16" fill="none">
+            <path
+              d="M12.5 3.5A6.5 6.5 0 1 0 12.5 16.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="butt"
+            />
+            <path
+              d="M25.5 3.5A6.5 6.5 0 1 0 25.5 16.5M19 10H24.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="butt"
+            />
+          </svg>
+          {/* Thin VCI-style framed WEB mark */}
+          <svg viewBox="0 0 36 20" width="28" height="16" fill="none">
             <rect
-              x="1.5"
-              y="2.5"
-              width="35"
-              height="19"
-              rx="5"
+              x="1.2"
+              y="1.6"
+              width="33.6"
+              height="16.8"
+              rx="4"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.4"
             />
             <text
-              x="19"
-              y="15.5"
+              x="18"
+              y="13"
               textAnchor="middle"
               fill="currentColor"
-              fontSize="9.5"
-              fontWeight="700"
-              fontFamily="sans-serif"
+              fontSize="8.5"
+              fontWeight="600"
+              fontFamily="Helvetica Neue, Arial, sans-serif"
               letterSpacing="0.5"
             >
               WEB
             </text>
           </svg>
-          {/* Solid circle checkmark */}
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-            <circle cx="12" cy="12" r="10" fill="currentColor" />
+          {/* C-Tick style solid circle checkmark */}
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <circle cx="10" cy="10" r="8.5" fill="currentColor" />
             <path
-              d="M7.5 12.2l3 3 6-6.2"
+              d="M6.2 10.2L8.8 12.8L14 7.4"
               stroke={palette.checkCutout}
-              strokeWidth="2.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
