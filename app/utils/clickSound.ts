@@ -1,9 +1,15 @@
 let audioContext: AudioContext | null = null;
 let clickBuffer: AudioBuffer | null = null;
+let pressBuffer: AudioBuffer | null = null;
 let bufferLoadPromise: Promise<void> | null = null;
 let htmlAudioFallback: HTMLAudioElement | null = null;
+let noiseBuffer: AudioBuffer | null = null;
+let lastTickTime = 0;
 
-const CLICK_SOUND_URL = "/sounds/ipod_click.wav";
+export type ClickSoundKind = "tick" | "press";
+
+const CLICK_SOUND_URL = "/sounds/ipod_click.wav?v=4";
+const PRESS_SOUND_URL = "/sounds/ipod_press.wav?v=5";
 
 const getAudioContext = (): AudioContext | null => {
   if (typeof window === "undefined") return null;
@@ -21,15 +27,24 @@ const getAudioContext = (): AudioContext | null => {
 
 const loadClickBuffer = async (): Promise<void> => {
   const ctx = getAudioContext();
-  if (!ctx || clickBuffer) return;
+  if (!ctx || (clickBuffer && pressBuffer)) return;
 
   if (!bufferLoadPromise) {
-    bufferLoadPromise = fetch(CLICK_SOUND_URL)
-      .then((res) => res.arrayBuffer())
-      .then((data) => ctx.decodeAudioData(data))
-      .then((decoded) => {
-        clickBuffer = decoded;
-      })
+    bufferLoadPromise = Promise.all([
+      fetch(CLICK_SOUND_URL)
+        .then((res) => res.arrayBuffer())
+        .then((data) => ctx.decodeAudioData(data))
+        .then((decoded) => {
+          clickBuffer = decoded;
+        }),
+      fetch(PRESS_SOUND_URL)
+        .then((res) => res.arrayBuffer())
+        .then((data) => ctx.decodeAudioData(data))
+        .then((decoded) => {
+          pressBuffer = decoded;
+        }),
+    ])
+      .then(() => {})
       .catch(() => {
         bufferLoadPromise = null;
       });
@@ -43,7 +58,7 @@ export const preloadClickSound = (): void => {
   void loadClickBuffer();
 };
 
-export const playClickSound = (): void => {
+export const playClickSound = (kind: ClickSoundKind = "tick"): void => {
   if (typeof window === "undefined") return;
 
   const ctx = getAudioContext();
@@ -51,11 +66,24 @@ export const playClickSound = (): void => {
     if (ctx.state === "suspended") {
       void ctx.resume();
     }
-    if (clickBuffer) {
+
+    const now = ctx.currentTime;
+    if (kind === "tick") {
+      if (now - lastTickTime < 0.016) return;
+      lastTickTime = now;
+    }
+
+    const buffer = kind === "press" ? (pressBuffer ?? clickBuffer) : clickBuffer;
+    if (buffer) {
       const source = ctx.createBufferSource();
-      source.buffer = clickBuffer;
+      source.buffer = buffer;
+      if (kind === "tick") {
+        source.playbackRate.value = 0.97 + Math.random() * 0.06;
+      } else {
+        source.playbackRate.value = 0.985 + Math.random() * 0.03;
+      }
       const gain = ctx.createGain();
-      gain.gain.value = 0.65;
+      gain.gain.value = kind === "press" ? 0.88 : 0.56;
       source.connect(gain);
       gain.connect(ctx.destination);
       source.start(0);
@@ -66,14 +94,12 @@ export const playClickSound = (): void => {
 
   if (!htmlAudioFallback) {
     htmlAudioFallback = new Audio(CLICK_SOUND_URL);
-    htmlAudioFallback.volume = 0.65;
+    htmlAudioFallback.volume = 0.68;
   }
   const clone = htmlAudioFallback.cloneNode(true) as HTMLAudioElement;
-  clone.volume = 0.65;
+  clone.volume = 0.68;
   void clone.play().catch(() => {});
 };
-
-let noiseBuffer: AudioBuffer | null = null;
 
 const getNoiseBuffer = (ctx: AudioContext): AudioBuffer => {
   if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {

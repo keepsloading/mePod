@@ -34,7 +34,11 @@ import {
   VELOCITY_TIMEOUT_MS,
 } from "./constants";
 import { ScrollDirection } from "./sharedTypes";
-import { playClickSound, preloadClickSound } from "@/utils/clickSound";
+import {
+  ClickSoundKind,
+  playClickSound,
+  preloadClickSound,
+} from "@/utils/clickSound";
 
 type RootContainerProps = {
   $deviceTheme: DeviceThemeName;
@@ -138,11 +142,14 @@ export const ClickWheel = ({
     }
   }, [clickSoundEnabled]);
 
-  const triggerClickSound = useCallback(() => {
-    if (clickSoundEnabled) {
-      playClickSound();
-    }
-  }, [clickSoundEnabled]);
+  const triggerClickSound = useCallback(
+    (kind: ClickSoundKind = "tick") => {
+      if (clickSoundEnabled) {
+        playClickSound(kind);
+      }
+    },
+    [clickSoundEnabled]
+  );
 
   const iconColor = useMemo(
     () => getTheme(deviceTheme).clickwheel.button,
@@ -169,15 +176,15 @@ export const ClickWheel = ({
       // Menu button is handled by its own pointer event handlers (long press support)
       // so we exclude it from the pan gesture system
       if (checkIsPointWithinElement(point, rewindButtonRef.current)) {
-        triggerClickSound();
+        triggerClickSound("press");
         dispatchBackClickEvent();
       } else if (
         checkIsPointWithinElement(point, fastForwardButtonRef.current)
       ) {
-        triggerClickSound();
+        triggerClickSound("press");
         dispatchForwardClickEvent();
       } else if (checkIsPointWithinElement(point, playPauseButtonRef.current)) {
-        triggerClickSound();
+        triggerClickSound("press");
         dispatchPlayPauseClickEvent();
       }
     },
@@ -382,12 +389,12 @@ export const ClickWheel = ({
       return;
     }
 
-    triggerClickSound();
+    triggerClickSound("press");
     dispatchCenterClickEvent();
   }, [triggerClickSound]);
 
   const handleCenterButtonLongPress = useCallback(() => {
-    triggerClickSound();
+    triggerClickSound("press");
     dispatchCenterLongClickEvent();
   }, [triggerClickSound]);
 
@@ -397,7 +404,7 @@ export const ClickWheel = ({
       return;
     }
 
-    triggerClickSound();
+    triggerClickSound("press");
     dispatchMenuClickEvent();
   }, [triggerClickSound]);
 
@@ -407,7 +414,7 @@ export const ClickWheel = ({
       return;
     }
 
-    triggerClickSound();
+    triggerClickSound("press");
     dispatchMenuLongPressEvent();
   }, [triggerClickSound]);
 
