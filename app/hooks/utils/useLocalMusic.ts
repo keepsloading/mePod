@@ -140,12 +140,37 @@ const putPlaylistsInDb = async (
   });
 };
 
-const deletePlaylistFromDb = async (id: string): Promise<void> => {
+const deletePlaylistFromDb = async (id: string): Promise<string[]> => {
   const db = await openLocalMusicDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(PLAYLIST_STORE_NAME, "readwrite");
-    tx.objectStore(PLAYLIST_STORE_NAME).delete(id);
-    tx.oncomplete = () => resolve();
+    const tx = db.transaction([PLAYLIST_STORE_NAME, STORE_NAME], "readwrite");
+    const playlistStore = tx.objectStore(PLAYLIST_STORE_NAME);
+    const trackStore = tx.objectStore(STORE_NAME);
+    const getAllReq = playlistStore.getAll();
+    let deletedTrackIds: string[] = [];
+
+    getAllReq.onsuccess = () => {
+      const allPlaylists = (getAllReq.result as StoredLocalPlaylist[]) ?? [];
+      const target = allPlaylists.find((p) => p.id === id);
+      const keptTrackIds = new Set<string>();
+      for (const pl of allPlaylists) {
+        if (pl.id === id) continue;
+        for (const tid of pl.trackIds) {
+          keptTrackIds.add(tid);
+        }
+      }
+      if (target) {
+        deletedTrackIds = target.trackIds.filter(
+          (tid) => !keptTrackIds.has(tid)
+        );
+        for (const tid of deletedTrackIds) {
+          trackStore.delete(tid);
+        }
+      }
+      playlistStore.delete(id);
+    };
+
+    tx.oncomplete = () => resolve(deletedTrackIds);
     tx.onerror = () =>
       reject(tx.error ?? new Error("IDB playlist delete failed"));
   });
@@ -574,9 +599,41 @@ export const useLocalMusic = () => {
     [reloadLocalSongs]
   );
 
+  const renameLocalPlaylist = useCallback(
+    async (id: string, newName: string) => {
+      const trimmed = newName.trim();
+      if (!trimmed) return;
+      const db = await openLocalMusicDb();
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(PLAYLIST_STORE_NAME, "readwrite");
+        const store = tx.objectStore(PLAYLIST_STORE_NAME);
+        const req = store.get(id);
+        req.onsuccess = () => {
+          const existing = req.result as StoredLocalPlaylist | undefined;
+          if (existing) {
+            store.put({ ...existing, name: trimmed });
+          }
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () =>
+          reject(tx.error ?? new Error("IDB playlist rename failed"));
+      });
+      await reloadLocalSongs();
+      window.dispatchEvent(new Event(LOCAL_MUSIC_UPDATED_EVENT));
+    },
+    [reloadLocalSongs]
+  );
+
   const removeLocalPlaylist = useCallback(
     async (id: string) => {
-      await deletePlaylistFromDb(id);
+      const deletedTrackIds = await deletePlaylistFromDb(id);
+      for (const tid of deletedTrackIds) {
+        const cached = objectUrlCache.get(tid);
+        if (cached) {
+          URL.revokeObjectURL(cached);
+          objectUrlCache.delete(tid);
+        }
+      }
       await reloadLocalSongs();
       window.dispatchEvent(new Event(LOCAL_MUSIC_UPDATED_EVENT));
     },
@@ -602,6 +659,7 @@ export const useLocalMusic = () => {
     importLocalPlaylistFiles,
     importLocalFolders,
     removeLocalSong,
+    renameLocalPlaylist,
     removeLocalPlaylist,
     clearLocalSongs,
   };

@@ -9,9 +9,10 @@ import { useLocalMusic } from "@/hooks/utils/useLocalMusic";
 import * as Utils from "@/utils";
 
 const LocalPlaylistsViewComponent = () => {
-  const { localPlaylists, isLoading, removeLocalPlaylist } = useLocalMusic();
-  const { play, playNext, addToQueue } = useAudioPlayer();
-  const { showView } = useViewContext();
+  const { localPlaylists, isLoading, renameLocalPlaylist, removeLocalPlaylist } =
+    useLocalMusic();
+  const { play, playNext, addToQueue, nowPlayingItem, reset } = useAudioPlayer();
+  const { showView, showKeyboard, hideView } = useViewContext();
 
   const options: SelectableListOption[] = useMemo(
     () =>
@@ -52,15 +53,68 @@ const LocalPlaylistsViewComponent = () => {
             },
             {
               type: "action",
-              label: "Remove Playlist",
+              label: "Rename Playlist",
               onSelect: () => {
-                void removeLocalPlaylist(playlist.id);
+                window.setTimeout(() => {
+                  showKeyboard({
+                    id: "keyboard",
+                    targetViewId: "localPlaylists",
+                    initialValue: playlist.name,
+                    onEnterPress: (nextName) => {
+                      if (nextName.trim()) {
+                        void renameLocalPlaylist(playlist.id, nextName.trim());
+                      }
+                    },
+                  });
+                }, 60);
               },
+            },
+            {
+              type: "popup",
+              label: "Remove Playlist",
+              title: "Remove Playlist?",
+              description: `Remove "${playlist.name}" and its ${playlist.songs.length} local ${playlist.songs.length === 1 ? "song" : "songs"}?`,
+              defaultSelectedIndex: 0,
+              listOptions: [
+                {
+                  type: "action",
+                  label: "Cancel",
+                  onSelect: () => {},
+                },
+                {
+                  type: "action",
+                  label: "Remove",
+                  onSelect: () => {
+                    window.setTimeout(() => hideView(), 220);
+                    window.setTimeout(() => {
+                      if (
+                        nowPlayingItem &&
+                        playlist.songs.some((s) => s.id === nowPlayingItem.id)
+                      ) {
+                        reset();
+                      }
+                      void removeLocalPlaylist(playlist.id);
+                    }, 480);
+                  },
+                },
+              ],
             },
           ],
         };
       }),
-    [addToQueue, localPlaylists, play, playNext, removeLocalPlaylist, showView]
+    [
+      addToQueue,
+      hideView,
+      localPlaylists,
+      nowPlayingItem,
+      play,
+      playNext,
+      removeLocalPlaylist,
+      renameLocalPlaylist,
+      reset,
+      showKeyboard,
+      showView,
+    ]
   );
 
   return (

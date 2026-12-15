@@ -20,8 +20,8 @@ const LocalImportViewComponent = () => {
     importLocalFolders,
     clearLocalSongs,
   } = useLocalMusic();
-  const { play } = useAudioPlayer();
-  const { showView } = useViewContext();
+  const { nowPlayingItem, reset } = useAudioPlayer();
+  const { hideView } = useViewContext();
 
   const handleFilesSelected = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -30,9 +30,8 @@ const LocalImportViewComponent = () => {
     if (!files?.length) return;
     const imported = await importLocalFiles(files);
     event.target.value = "";
-    if (imported.length > 0 && localSongs.length === 0) {
-      await play({ songs: imported, startPosition: 0 });
-      showView("nowPlaying");
+    if (imported.length > 0) {
+      hideView("localImport");
     }
   };
 
@@ -43,9 +42,8 @@ const LocalImportViewComponent = () => {
     if (!files?.length) return;
     const created = await importLocalPlaylistFiles(files);
     event.target.value = "";
-    if (created && localSongs.length === 0) {
-      await play({ songs: created.songs, startPosition: 0 });
-      showView("nowPlaying");
+    if (created) {
+      hideView("localImport");
     }
   };
 
@@ -56,9 +54,8 @@ const LocalImportViewComponent = () => {
     if (!files?.length) return;
     const created = await importLocalFolders(files);
     event.target.value = "";
-    if (created.length > 0 && localSongs.length === 0) {
-      await play({ songs: created[0].songs, startPosition: 0 });
-      showView("nowPlaying");
+    if (created.length > 0) {
+      hideView("localImport");
     }
   };
 
@@ -92,17 +89,41 @@ const LocalImportViewComponent = () => {
 
     if (localSongs.length > 0 || localPlaylists.length > 0) {
       list.push({
-        type: "action",
+        type: "popup",
         label: "Clear Local Library",
         sublabel: `${localSongs.length} ${localSongs.length === 1 ? "track" : "tracks"} stored`,
-        onSelect: () => {
-          void clearLocalSongs();
-        },
+        title: "Clear Local Library?",
+        description: `Remove all ${localSongs.length} local ${localSongs.length === 1 ? "track" : "tracks"} and ${localPlaylists.length} ${localPlaylists.length === 1 ? "playlist" : "playlists"}?`,
+        defaultSelectedIndex: 0,
+        listOptions: [
+          {
+            type: "action",
+            label: "Cancel",
+            onSelect: () => {},
+          },
+          {
+            type: "action",
+            label: "Clear",
+            onSelect: () => {
+              if (nowPlayingItem?.isLocal) {
+                reset();
+              }
+              void clearLocalSongs();
+            },
+          },
+        ],
       });
     }
 
     return list;
-  }, [clearLocalSongs, isImporting, localPlaylists.length, localSongs.length]);
+  }, [
+    clearLocalSongs,
+    isImporting,
+    localPlaylists.length,
+    localSongs.length,
+    nowPlayingItem?.isLocal,
+    reset,
+  ]);
 
   return (
     <>
