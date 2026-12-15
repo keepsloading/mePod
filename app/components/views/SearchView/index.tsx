@@ -6,7 +6,11 @@ import SelectableList, {
   getConditionalOption,
   SelectableListOption,
 } from "@/components/SelectableList";
-import { useEffectOnce, useKeyboardInput, useSelectableList } from "@/hooks";
+import {
+  useEffectOnce,
+  useKeyboardInput,
+  useSelectableList,
+} from "@/hooks";
 import { useFetchSearchResults } from "@/hooks/utils/useDataFetcher";
 import { APP_URL } from "@/utils/constants/api";
 import { pluralize } from "@/utils/strings";
@@ -50,7 +54,13 @@ const SearchViewComponent = () => {
     const songs = searchResults?.songs;
     const playlists = searchResults?.playlists;
 
-    const arr: SelectableListOption[] = [
+    const totalCount =
+      (songs?.length ?? 0) +
+      (albums?.length ?? 0) +
+      (artists?.length ?? 0) +
+      (playlists?.length ?? 0);
+
+    return [
       {
         type: "action",
         label: "Search",
@@ -60,6 +70,22 @@ const SearchViewComponent = () => {
         imageUrl: `${APP_URL}/search_icon.svg`,
         onSelect: showKeyboard,
       },
+      ...getConditionalOption(totalCount > 0, {
+        type: "view",
+        label: "All Results",
+        viewId: "allResults",
+        props: {
+          songs: songs ?? [],
+          albums: albums ?? [],
+          artists: artists ?? [],
+          playlists: playlists ?? [],
+        },
+        headerTitle: submittedQuery
+          ? `Results: ${submittedQuery}`
+          : "All Results",
+        imageUrl: `${APP_URL}/search_icon.svg`,
+        sublabel: `${totalCount} ${pluralize("result", "results", totalCount)}`,
+      }),
       ...getConditionalOption(!!artists?.length, {
         type: "view",
         label: "Artists",
@@ -109,8 +135,6 @@ const SearchViewComponent = () => {
         )}`,
       }),
     ];
-
-    return arr;
   }, [
     searchResults?.albums,
     searchResults?.artists,
@@ -118,6 +142,7 @@ const SearchViewComponent = () => {
     searchResults?.songs,
     searchTerm,
     showKeyboard,
+    submittedQuery,
   ]);
 
   const { activeIndex, setActiveIndex } = useSelectableList({
@@ -126,10 +151,8 @@ const SearchViewComponent = () => {
   });
 
   useEffect(() => {
-    if (searchResults && options.length > 1) {
-      setActiveIndex(1);
-    }
-  }, [options.length, searchResults, setActiveIndex]);
+    setActiveIndex(0);
+  }, [options.length, setActiveIndex]);
 
   useEffectOnce(() => {
     showKeyboard();
@@ -137,10 +160,9 @@ const SearchViewComponent = () => {
 
   return (
     <SelectableList
+      loading={isFetching}
       options={options}
       activeIndex={activeIndex}
-      loading={isFetching}
-      emptyMessage="No results"
     />
   );
 };

@@ -116,6 +116,26 @@ const writeTokens = async (tokens: OAuth2Tokens) => {
   cookieStore.delete(DEVICE_COOKIE);
 };
 
+const extractSubtitleArtist = (raw?: string): string | undefined => {
+  if (!raw) return undefined;
+  const parts = raw
+    .split("•")
+    .map((p) => p.trim())
+    .filter(
+      (p) =>
+        p &&
+        !/^(song|video|album|ep|single|playlist|artist|podcast|episode)$/i.test(
+          p
+        ) &&
+        !/^\d+(:\d{2}){1,2}$/.test(p) &&
+        !/^\d{4}$/.test(p) &&
+        !/^[\d.,]+\s*[KMB]?\s*(views?|plays?|songs?|tracks?|listeners?)$/i.test(
+          p
+        )
+    );
+  return parts.length > 0 ? parts.join(" • ") : undefined;
+};
+
 const getSong = (
   item: YTNodes.MusicResponsiveListItem | YTNodes.MusicTwoRowItem
 ): MediaApi.Song | undefined => {
@@ -128,7 +148,18 @@ const getSong = (
 
   const isResponsive = item instanceof YTNodes.MusicResponsiveListItem;
   const title = isResponsive ? item.title : item.title.toString();
-  const artistName = item.artists?.map((artist) => artist.name).join(", ");
+  const rawArtists = item.artists
+    ?.map((artist) => artist.name)
+    .filter(Boolean)
+    .join(", ");
+  const artistName =
+    rawArtists ||
+    item.author?.name ||
+    extractSubtitleArtist(
+      isResponsive
+        ? item.flex_columns?.[1]?.title?.toString()
+        : item.subtitle?.toString()
+    );
   const albumName = isResponsive ? item.album?.name : undefined;
   const duration = isResponsive ? (item.duration?.seconds ?? 0) : 0;
   const thumbnails = isResponsive ? item.thumbnails : item.thumbnail;
@@ -205,7 +236,18 @@ const getAlbum = (
   const artwork = responsive
     ? item.thumbnails.at(-1)?.url
     : item.thumbnail.at(-1)?.url;
-  const artistName = item.artists?.map((artist) => artist.name).join(", ");
+  const rawArtists = item.artists
+    ?.map((artist) => artist.name)
+    .filter(Boolean)
+    .join(", ");
+  const artistName =
+    rawArtists ||
+    item.author?.name ||
+    extractSubtitleArtist(
+      responsive
+        ? item.flex_columns?.[1]?.title?.toString()
+        : item.subtitle?.toString()
+    );
   return {
     id,
     name: responsive ? (item.title ?? "Untitled album") : item.title.toString(),
@@ -851,6 +893,7 @@ export async function GET(request: NextRequest) {
   const playlistIdParam = request.nextUrl.searchParams.get("id");
   const isPublicAction =
     action === "search" ||
+    action === "suggestions" ||
     action === "upnext" ||
     action === "discover" ||
     action === "album" ||
@@ -892,6 +935,37 @@ export async function GET(request: NextRequest) {
     };
     let data: unknown;
     switch (action) {
+      case "suggestions": {
+        const query = request.nextUrl.searchParams.get("q")?.trim();
+        if (!query || query.length > 100) {
+          data = [];
+          break;
+        }
+        const publicClient = await createPublicMusicClient(
+          getRequestLocale(request)
+        );
+        const sections = await publicClient.music
+          .getSearchSuggestions(query)
+          .catch(() => []);
+        const suggestions = new Set<string>();
+        for (const section of sections) {
+          const items = (section as { contents?: unknown[] }).contents ?? [];
+          for (const item of items) {
+            const node = item as {
+              suggestion?: { toString?: () => string };
+              title?: { toString?: () => string };
+            };
+            const text =
+              node.suggestion?.toString?.() || node.title?.toString?.() || "";
+            const cleaned = text.trim();
+            if (cleaned) suggestions.add(cleaned);
+            if (suggestions.size >= 8) break;
+          }
+          if (suggestions.size >= 8) break;
+        }
+        data = Array.from(suggestions);
+        break;
+      }
       case "search": {
         const query = request.nextUrl.searchParams.get("q")?.trim();
         if (!query) return apiError("A search query is required.", 400);
@@ -942,7 +1016,7 @@ export async function GET(request: NextRequest) {
                 topResultSongs.push({
                   id: videoId,
                   name: shelf.title?.toString() || "Unknown track",
-                  artistName: shelf.subtitle?.toString() || undefined,
+                  artistName: extractSubtitleArtist(shelf.subtitle?.toString()),
                   duration: 0,
                   trackNumber: 0,
                   url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,

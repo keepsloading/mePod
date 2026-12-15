@@ -9,7 +9,7 @@ const RootContainer = styled.div<{ $isHidden: boolean }>`
   position: absolute;
   height: 100%;
   width: 100%;
-  pointer-events: ${({ $isHidden }) => ($isHidden ? "none" : "auto")};
+  pointer-events: none;
 `;
 
 interface Props {
