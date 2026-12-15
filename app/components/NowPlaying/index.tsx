@@ -8,6 +8,7 @@ import {
 } from "@/hooks";
 import styled from "styled-components";
 import { Unit } from "@/utils/constants";
+import { DEFAULT_ARTWORK_URL } from "@/utils/constants/api";
 import * as Utils from "@/utils";
 
 const Container = styled.div`
@@ -138,6 +139,19 @@ const NowPlaying = ({ hideArtwork, onHide }: Props) => {
         <ArtworkContainer $isHidden={hideArtwork}>
           <Artwork
             src={artworkUrl}
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              const img = e.currentTarget;
+              const fallback = nowPlayingItem?.id
+                ? `https://i.ytimg.com/vi/${encodeURIComponent(nowPlayingItem.id)}/hqdefault.jpg`
+                : DEFAULT_ARTWORK_URL;
+              if (img.src !== fallback && img.src !== DEFAULT_ARTWORK_URL) {
+                img.src = fallback;
+              } else if (img.src !== DEFAULT_ARTWORK_URL) {
+                img.onerror = null;
+                img.src = DEFAULT_ARTWORK_URL;
+              }
+            }}
             alt={
               nowPlayingItem?.name
                 ? `${nowPlayingItem.name} album artwork`

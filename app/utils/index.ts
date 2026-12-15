@@ -1,14 +1,24 @@
 import { SelectableListOption } from "@/components/SelectableList";
 import { DEFAULT_ARTWORK_URL } from "@/utils/constants/api";
 
-/** Accepts a url with '{w}' and '{h}' and replaces them with the specified size */
+/** Accepts a url with '{w}' and '{h}' or Google/YouTube '=w...-h...' sizing and upgrades it to the requested resolution. */
 export const getArtwork = (size: number | string, url?: string) => {
   if (!url) {
     return DEFAULT_ARTWORK_URL;
   }
 
-  const urlWithSize = url.replace("{w}", `${size}`).replace("{h}", `${size}`);
-  return urlWithSize;
+  let resolved = url.replace("{w}", `${size}`).replace("{h}", `${size}`);
+  if (
+    typeof size === "number" &&
+    (resolved.includes("googleusercontent.com") ||
+      resolved.includes("ggpht.com"))
+  ) {
+    const ytSize = size > 120 ? 544 : 226;
+    resolved = resolved
+      .replace(/=w\d+-h\d+/g, `=w${ytSize}-h${ytSize}`)
+      .replace(/=s\d+(?=[-?&#]|$)/g, `=s${ytSize}`);
+  }
+  return resolved;
 };
 
 export const setDocumentSongTitle = (song?: AppleMusicApi.Song) => {
