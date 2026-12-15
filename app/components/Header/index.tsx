@@ -1,6 +1,6 @@
 import BatteryIndicator from "@/components/BatteryIndicator";
 import LoadingIndicator from "@/components/LoadingIndicator";
-import { useAudioPlayer, useViewContext } from "@/hooks";
+import { useAudioPlayer, useSettings, useViewContext } from "@/hooks";
 import styled from "styled-components";
 import { APP_URL } from "@/utils/constants/api";
 
@@ -39,14 +39,17 @@ const StyledBatteryIndicator = styled(BatteryIndicator)`
 `;
 
 const Header = () => {
-  const { headerTitle } = useViewContext();
+  const { headerTitle, viewStack } = useViewContext();
+  const { deviceName } = useSettings();
   const { playbackInfo } = useAudioPlayer();
 
   const { isPlaying, isPaused, isLoading } = playbackInfo;
+  const isHomeView = viewStack[viewStack.length - 1]?.id === "home";
+  const displayTitle = isHomeView ? deviceName : headerTitle;
 
-  return headerTitle ? (
+  return displayTitle ? (
     <Container>
-      <Text>{headerTitle}</Text>
+      <Text>{displayTitle}</Text>
       <IconContainer>
         {isLoading && (
           <IconContainer>

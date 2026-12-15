@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { useViewContext } from "@/hooks";
 
@@ -27,6 +27,9 @@ const useKeyboardInput = ({
 }: Props = {}): KeyboardInputHook => {
   const { showKeyboard: showKeyboardView } = useViewContext();
   const valueRef = useRef(initialValue);
+  useEffect(() => {
+    valueRef.current = initialValue;
+  }, [initialValue]);
   const onEnterPressRef = useRef(onEnterPress);
   const onChangeRef = useRef(onChange);
   onEnterPressRef.current = onEnterPress;

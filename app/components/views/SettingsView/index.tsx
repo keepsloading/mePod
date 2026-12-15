@@ -7,6 +7,7 @@ import SelectableListView from "@/components/SelectableListView";
 import { SplitScreenPreview } from "@/components/previews";
 import {
   useAudioPlayer,
+  useKeyboardInput,
   useSettings,
   useSignInOptions,
   useYoutubeMusic,
@@ -30,13 +31,24 @@ const SettingsViewComponent = () => {
     isOffline,
     deviceTheme,
     setDeviceTheme,
+    setDeviceSide,
     shuffleMode,
     repeatMode,
     hapticsEnabled,
     setHapticsEnabled,
     clickSoundEnabled,
     setClickSoundEnabled,
+    deviceName,
+    setDeviceName,
   } = useSettings();
+
+  const { showKeyboard: showDeviceNameKeyboard } = useKeyboardInput({
+    viewId: "settings",
+    initialValue: deviceName,
+    onEnterPress: (nextName) => {
+      setDeviceName(nextName);
+    },
+  });
   const { setShuffleMode, setRepeatMode, reset } = useAudioPlayer();
   const { signOut: signOutYoutube } = useYoutubeMusic();
   const signInOptions = useSignInOptions();
@@ -123,6 +135,18 @@ const SettingsViewComponent = () => {
         preview: SplitScreenPreview.Theme,
       },
       {
+        type: "action",
+        label: "Device name",
+        onSelect: showDeviceNameKeyboard,
+        preview: SplitScreenPreview.Settings,
+      },
+      {
+        type: "action",
+        label: "Back case",
+        onSelect: () => setDeviceSide("back"),
+        preview: SplitScreenPreview.Settings,
+      },
+      {
         type: "actionSheet",
         label: "Click sound",
         listOptions: [
@@ -178,6 +202,7 @@ const SettingsViewComponent = () => {
       isYoutubeAuthorized,
       isOffline,
       themeOptions,
+      setDeviceSide,
       signInOptions,
       handleSignOutYoutube,
       shuffleMode,
@@ -188,6 +213,7 @@ const SettingsViewComponent = () => {
       setClickSoundEnabled,
       hapticsEnabled,
       setHapticsEnabled,
+      showDeviceNameKeyboard,
     ]
   );
 
