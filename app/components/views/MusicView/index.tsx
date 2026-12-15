@@ -6,13 +6,11 @@ import SelectableListView from "@/components/SelectableListView";
 import { SplitScreenPreview } from "@/components/previews";
 import { useAudioPlayer, useSettings } from "@/hooks";
 import { useLikedSongs } from "@/hooks/utils/useLikedSongs";
-import { useLocalMusic } from "@/hooks/utils/useLocalMusic";
 
 const MusicViewComponent = () => {
   const { nowPlayingItem } = useAudioPlayer();
   const { isYoutubeAuthorized } = useSettings();
   const { likedSongs } = useLikedSongs();
-  const { localSongs, localPlaylists } = useLocalMusic();
 
   const options: SelectableListOption[] = useMemo(() => {
     const librarySublabel = !isYoutubeAuthorized
@@ -34,19 +32,6 @@ const MusicViewComponent = () => {
       {
         type: "view",
         label: "Local Files",
-        sublabel:
-          localPlaylists.length > 0 || localSongs.length > 0
-            ? [
-                localPlaylists.length > 0
-                  ? `${localPlaylists.length} ${localPlaylists.length === 1 ? "playlist" : "playlists"}`
-                  : null,
-                localSongs.length > 0
-                  ? `${localSongs.length} ${localSongs.length === 1 ? "song" : "songs"}`
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" • ")
-            : "Play from device",
         viewId: "localMusic",
         preview: SplitScreenPreview.Music,
       },
@@ -98,13 +83,7 @@ const MusicViewComponent = () => {
     }
 
     return arr;
-  }, [
-    isYoutubeAuthorized,
-    likedSongs,
-    localPlaylists.length,
-    localSongs.length,
-    nowPlayingItem,
-  ]);
+  }, [isYoutubeAuthorized, likedSongs, nowPlayingItem]);
 
   return <SelectableListView viewId="music" options={options} />;
 };

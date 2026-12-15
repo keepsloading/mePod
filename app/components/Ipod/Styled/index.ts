@@ -102,7 +102,7 @@ export const ShellFlipper = styled.div<{
 
   ${Screen.SM.MediaQuery} {
     transform: ${({ $flipDeg, $is3d }) =>
-      !$is3d ? "none" : `translateZ(-8px) rotateY(${$flipDeg}deg)`};
+      !$is3d ? "none" : `translateZ(-16px) rotateY(${$flipDeg}deg)`};
   }
 `;
 
@@ -148,7 +148,7 @@ export const Shell = styled(BaseShell)<{
   pointer-events: ${({ $hidden }) => ($hidden ? "none" : "auto")};
 
   ${Screen.SM.MediaQuery} {
-    transform: ${({ $is3d }) => ($is3d ? "translateZ(8px)" : "none")};
+    transform: ${({ $is3d }) => ($is3d ? "translateZ(16px)" : "none")};
     padding: max(env(safe-area-inset-top), 14px) 16px
       max(env(safe-area-inset-bottom), 14px);
     justify-content: space-between;
@@ -258,7 +258,7 @@ export const BackShell = styled(BaseShell)<{
       : "inset 0 0 2.4em rgba(40, 44, 50, 0.78), inset 0 2px 3px rgba(255, 255, 255, 0.75)"};
 
   ${Screen.SM.MediaQuery} {
-    transform: rotateY(180deg) translateZ(8px);
+    transform: rotateY(180deg) translateZ(16px);
   }
 `;
 
@@ -293,7 +293,7 @@ export const MidChassisSlice = styled.div<{
 
   ${Screen.SM.MediaQuery} {
     border-radius: 0;
-    display: ${({ $z }) => (Math.abs($z) > 7 ? "none" : "block")};
+    display: ${({ $z }) => (Math.abs($z) > 14 ? "none" : "block")};
   }
 `;
 
@@ -313,8 +313,8 @@ export const SideEdgeLeft = styled(BaseSideEdge)`
   ${Screen.SM.MediaQuery} {
     top: 0;
     bottom: 0;
-    left: -8px;
-    width: 16px;
+    left: -16px;
+    width: 32px;
   }
 `;
 
@@ -334,8 +334,8 @@ export const SideEdgeRight = styled(BaseSideEdge)`
   ${Screen.SM.MediaQuery} {
     top: 0;
     bottom: 0;
-    right: -8px;
-    width: 16px;
+    right: -16px;
+    width: 32px;
   }
 `;
 
@@ -356,8 +356,8 @@ export const SideEdgeTop = styled(BaseSideEdge)`
   ${Screen.SM.MediaQuery} {
     left: 0;
     right: 0;
-    top: -8px;
-    height: 16px;
+    top: -16px;
+    height: 32px;
   }
 `;
 
@@ -377,8 +377,8 @@ export const SideEdgeBottom = styled(BaseSideEdge)`
   ${Screen.SM.MediaQuery} {
     left: 0;
     right: 0;
-    bottom: -8px;
-    height: 16px;
+    bottom: -16px;
+    height: 32px;
   }
 `;
 
