@@ -1142,10 +1142,39 @@ export async function GET(request: NextRequest) {
           let artists: MediaApi.Artist[] = [];
 
           if (publicClient && likedSongs.length > 0) {
-            // Build personalized albums & artists from the user's actual Liked Songs
+            // Prioritize Song Mixes (YouTube Music radio/mix from top Liked Song),
+            // then fall back to unique artists/tracks from Liked Songs.
+            const mixSongs: MediaApi.Song[] = [];
+            try {
+              const upNext = await publicClient.music.getUpNext(
+                likedSongs[0].id
+              );
+              for (const entry of upNext.contents ?? []) {
+                const record = entry as unknown as {
+                  video_id?: string;
+                  title?: { toString: () => string };
+                  artists?: { name: string }[];
+                  thumbnail?: { url?: string }[];
+                };
+                if (!record.video_id) continue;
+                const title = record.title?.toString();
+                if (!title) continue;
+                mixSongs.push({
+                  id: record.video_id,
+                  name: title,
+                  artistName: record.artists?.map((a) => a.name).join(", "),
+                  duration: 0,
+                  trackNumber: 0,
+                  url: `https://www.youtube.com/watch?v=${encodeURIComponent(record.video_id)}`,
+                });
+              }
+            } catch {
+              // ignore upNext failure and continue with likedSongs
+            }
+
             const seedSongs: MediaApi.Song[] = [];
             const seenArtists = new Set<string>();
-            for (const song of likedSongs) {
+            for (const song of [...mixSongs, ...likedSongs]) {
               const artistKey = (song.artistName ?? "").trim().toLowerCase();
               if (!artistKey || !seenArtists.has(artistKey)) {
                 if (artistKey) seenArtists.add(artistKey);
