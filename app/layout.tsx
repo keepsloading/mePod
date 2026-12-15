@@ -33,22 +33,22 @@ export const metadata: Metadata = {
       rel: "icon",
       type: "image/png",
       sizes: "192x192",
-      url: `${getRootAppUrl()}/android-chrome-192x192.png`,
+      url: `${getRootAppUrl()}/android-chrome-192x192.png?v=1.1.0`,
     },
     {
       rel: "icon",
       type: "image/png",
       sizes: "32x32",
-      url: `${getRootAppUrl()}/favicon-32x32.png`,
+      url: `${getRootAppUrl()}/favicon-32x32.png?v=1.1.0`,
     },
     {
       rel: "apple-touch-icon",
       sizes: "180x180",
-      url: `${getRootAppUrl()}/apple-touch-icon.png`,
+      url: `${getRootAppUrl()}/apple-touch-icon.png?v=1.1.0`,
     },
     {
       rel: "shortcut icon",
-      url: `${getRootAppUrl()}/favicon.ico`,
+      url: `${getRootAppUrl()}/favicon.ico?v=1.1.0`,
     },
   ],
 };
