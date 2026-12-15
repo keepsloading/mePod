@@ -265,7 +265,10 @@ const Ipod = () => {
                               />
                             </ClickWheelContainer>
                           </Shell>
-                          <BackShell $hidden={deviceSide !== "back"}>
+                          <BackShell
+                            $deviceTheme={deviceTheme}
+                            $hidden={deviceSide !== "back"}
+                          >
                             <BackCase />
                           </BackShell>
                         </ShellFlipper>

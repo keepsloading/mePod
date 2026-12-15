@@ -142,22 +142,58 @@ export const Shell = styled(BaseShell)<{
   }
 `;
 
-export const BackShell = styled(BaseShell)<{ $hidden?: boolean }>`
+const getBackShellBackground = (deviceTheme: DeviceThemeName) => {
+  switch (deviceTheme) {
+    case "u2":
+      // Authentic glossy black stainless steel (5th Gen U2 Special Edition)
+      return `linear-gradient(
+        90deg,
+        #0f1115 0%,
+        #1c2027 12%,
+        #2b313b 28%,
+        #3a4250 50%,
+        #2b313b 72%,
+        #1c2027 88%,
+        #0f1115 100%
+      )`;
+    case "mnelia":
+      return `linear-gradient(
+        90deg,
+        #6d5aa3 0%,
+        #967fd0 14%,
+        #be9ed4 32%,
+        #d8b8dc 50%,
+        #be9ed4 68%,
+        #967fd0 86%,
+        #6d5aa3 100%
+      )`;
+    case "black":
+    default:
+      // Authentic 6th Gen iPod Classic (both Silver & Black use mirror silver stainless steel)
+      return `linear-gradient(
+        90deg,
+        #a5abb2 0%,
+        #e4e7ea 10%,
+        #f5f7f9 26%,
+        #ffffff 50%,
+        #f5f7f9 74%,
+        #e4e7ea 90%,
+        #a5abb2 100%
+      )`;
+  }
+};
+
+export const BackShell = styled(BaseShell)<{
+  $deviceTheme: DeviceThemeName;
+  $hidden?: boolean;
+}>`
   transform: rotateY(180deg);
   pointer-events: ${({ $hidden }) => ($hidden ? "none" : "auto")};
-  background: linear-gradient(
-    90deg,
-    #a5abb2 0%,
-    #e4e7ea 10%,
-    #f5f7f9 26%,
-    #ffffff 50%,
-    #f5f7f9 74%,
-    #e4e7ea 90%,
-    #a5abb2 100%
-  );
-  box-shadow:
-    inset 0 0 2.4em rgba(40, 44, 50, 0.78),
-    inset 0 2px 3px rgba(255, 255, 255, 0.75);
+  background: ${({ $deviceTheme }) => getBackShellBackground($deviceTheme)};
+  box-shadow: ${({ $deviceTheme }) =>
+    $deviceTheme === "u2"
+      ? "inset 0 0 2.4em rgba(0, 0, 0, 0.88), inset 0 1px 2px rgba(255, 255, 255, 0.14)"
+      : "inset 0 0 2.4em rgba(40, 44, 50, 0.78), inset 0 2px 3px rgba(255, 255, 255, 0.75)"};
 `;
 
 export const ScreenContainer = styled.div`

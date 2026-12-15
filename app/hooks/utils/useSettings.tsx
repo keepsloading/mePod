@@ -197,16 +197,7 @@ export const useSettings = (): SettingsHook => {
             triggerFlipHaptics();
           }
         }
-        const setDeviceName = useCallback(
-    (name: string) => {
-      const normalized = name.trim() || DEFAULT_DEVICE_NAME;
-      setState((prevState) => ({ ...prevState, deviceName: normalized }));
-      localStorage.setItem(DEVICE_NAME_KEY, normalized);
-    },
-    [setState]
-  );
-
-  return { ...prevState, deviceSide };
+        return { ...prevState, deviceSide };
       });
     },
     [setState]

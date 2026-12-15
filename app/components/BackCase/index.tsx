@@ -2,11 +2,55 @@ import { useEffect } from "react";
 import styled from "styled-components";
 import { useSettings } from "@/hooks";
 import { APP_URL } from "@/utils/constants/api";
+import { DeviceThemeName } from "@/utils/themes";
 import pkg from "../../../package.json";
 
 const MODEL_NUMBER = `V${pkg.version.replace(/\./g, "")}`;
 
-const BackPanel = styled.div`
+interface BackplatePalette {
+  etchColor: string;
+  etchBorder: string;
+  etchShadow: string;
+  checkCutout: string;
+  u2BadgeBg: string;
+  u2BadgeText: string;
+}
+
+const getBackplatePalette = (theme: DeviceThemeName): BackplatePalette => {
+  switch (theme) {
+    case "u2":
+      return {
+        etchColor: "#c5cdd5",
+        etchBorder: "rgba(197, 205, 213, 0.68)",
+        etchShadow: "0 -1px 0 rgba(0, 0, 0, 0.55)",
+        checkCutout: "#20252d",
+        u2BadgeBg: "#c5cdd5",
+        u2BadgeText: "#1c2027",
+      };
+    case "mnelia":
+      return {
+        etchColor: "#f3eaf8",
+        etchBorder: "rgba(243, 234, 248, 0.72)",
+        etchShadow: "0 1px 0 rgba(74, 42, 92, 0.35)",
+        checkCutout: "#8c72b8",
+        u2BadgeBg: "#f3eaf8",
+        u2BadgeText: "#6d5aa3",
+      };
+    case "black":
+    default:
+      // Native iPod Classic 6th Gen silver stainless-steel laser etching
+      return {
+        etchColor: "#8b96a0",
+        etchBorder: "rgba(139, 150, 160, 0.72)",
+        etchShadow: "0 1px 0 rgba(255, 255, 255, 0.7)",
+        checkCutout: "#eef1f4",
+        u2BadgeBg: "#8b96a0",
+        u2BadgeText: "#f4f6f8",
+      };
+  }
+};
+
+const BackPanel = styled.div<{ $palette: BackplatePalette }>`
   position: relative;
   display: flex;
   flex-direction: column;
@@ -15,7 +59,8 @@ const BackPanel = styled.div`
   width: 100%;
   height: 100%;
   padding: 28px 34px 26px;
-  color: #b5c0c8;
+  color: ${({ $palette }) => $palette.etchColor};
+  text-shadow: ${({ $palette }) => $palette.etchShadow};
   user-select: none;
   cursor: pointer;
 `;
@@ -31,26 +76,30 @@ const CenterGroup = styled.div`
   width: 100%;
 `;
 
-const BrandLogo = styled.img`
+const BrandLogo = styled.div<{ $maskUrl: string; $color: string }>`
   height: 65px;
-  width: auto;
-  display: block;
+  width: 152px;
+  background-color: ${({ $color }) => $color};
+  -webkit-mask: url(${({ $maskUrl }) => $maskUrl}) center / contain no-repeat;
+  mask: url(${({ $maskUrl }) => $maskUrl}) center / contain no-repeat;
 `;
 
 const SpecialEdition = styled.div`
   margin-top: 10px;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  color: #a4aeb6;
 `;
 
-const U2Badge = styled.div`
+const U2Badge = styled.div<{ $bg: string; $text: string }>`
   margin-top: 8px;
   padding: 2px 10px;
   border-radius: 7px;
-  background: #b5c0c8;
-  color: #f4f6f8;
+  background: ${({ $bg }) => $bg};
+  color: ${({ $text }) => $text};
+  text-shadow: none;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -65,14 +114,14 @@ const BottomGroup = styled.div`
   gap: 14px;
 `;
 
-const StorageBadge = styled.div`
+const StorageBadge = styled.div<{ $borderColor: string }>`
   padding: 3px 12px;
   border-radius: 8px;
-  border: 2px solid #c5ccd2;
+  border: 2px solid ${({ $borderColor }) => $borderColor};
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: #b5c0c8;
 `;
 
 const Footer = styled.div`
@@ -87,7 +136,6 @@ const Footer = styled.div`
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  color: #b5c0c8;
   transform: scale(0.78);
   transform-origin: center;
 `;
@@ -97,12 +145,12 @@ const BadgeRow = styled.div`
   align-items: center;
   justify-content: center;
   gap: 16px;
-  color: #b5c0c8;
 `;
 
 const BackCase = () => {
   const { deviceTheme, deviceSide, setDeviceSide } = useSettings();
   const isU2 = deviceTheme === "u2";
+  const palette = getBackplatePalette(deviceTheme);
 
   useEffect(() => {
     if (deviceSide !== "back") return;
@@ -117,6 +165,7 @@ const BackCase = () => {
 
   return (
     <BackPanel
+      $palette={palette}
       role="button"
       tabIndex={0}
       aria-label="Flip back to front of mePod"
@@ -129,16 +178,25 @@ const BackCase = () => {
       }}
     >
       <CenterGroup>
-        <BrandLogo alt="mePod" src={`${APP_URL}/mepod-logo-etched.png`} />
+        <BrandLogo
+          role="img"
+          aria-label="mePod"
+          $color={palette.etchColor}
+          $maskUrl={`${APP_URL}/mepod-logo-etched.png`}
+        />
         {isU2 && (
           <>
             <SpecialEdition>Special Edition</SpecialEdition>
-            <U2Badge>U2</U2Badge>
+            <U2Badge $bg={palette.u2BadgeBg} $text={palette.u2BadgeText}>
+              U2
+            </U2Badge>
           </>
         )}
       </CenterGroup>
       <BottomGroup>
-        <StorageBadge>{isU2 ? "30" : "160"}GB</StorageBadge>
+        {!isU2 && (
+          <StorageBadge $borderColor={palette.etchBorder}>160GB</StorageBadge>
+        )}
         <Footer>
           <span>Designed for the Web · Assembled in Code</span>
           <span>Model No. {MODEL_NUMBER} · Powered by YouTube Music</span>
@@ -206,7 +264,7 @@ const BackCase = () => {
             <circle cx="12" cy="12" r="10" fill="currentColor" />
             <path
               d="M7.5 12.2l3 3 6-6.2"
-              stroke="#eef1f4"
+              stroke={palette.checkCutout}
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
