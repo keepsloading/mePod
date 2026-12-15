@@ -938,68 +938,88 @@ export class Renderer {
     subtitle?: string
   ): void {
     const ctx = this.ctx;
-    const itemHeight = 24 * this.scale;
-    const titleHeight = 28 * this.scale;
-    const subtitleHeight = subtitle ? 18 * this.scale : 0;
-    const totalHeight = titleHeight + subtitleHeight + labels.length * itemHeight + 8 * this.scale;
-    const menuWidth = 160 * this.scale;
+    const headerH = 20 * this.scale;
+    const itemHeight = 22 * this.scale;
+    const subtitleHeight = subtitle ? 20 * this.scale : 0;
+    const totalHeight = headerH + subtitleHeight + labels.length * itemHeight;
+    const menuWidth = 186 * this.scale;
     const startX = (this.width - menuWidth) / 2;
     const startY = (this.height - totalHeight) / 2;
 
-    // Menu background
-    ctx.fillStyle = "rgba(40, 40, 40, 0.95)";
-    this.roundRect(startX, startY, menuWidth, totalHeight, 6);
+    // Subtle dim overlay
+    ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    // 6th-gen iPod Classic white card + clip so selection bars match rounded corners
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(startX, startY, menuWidth, totalHeight, 6 * this.scale);
+    ctx.fillStyle = "#ffffff";
     ctx.fill();
+    ctx.clip();
+
+    // Silver iPod header bar
+    const hdr = ctx.createLinearGradient(0, startY, 0, startY + headerH);
+    hdr.addColorStop(0, "#feffff");
+    hdr.addColorStop(1, "#b1b6b9");
+    ctx.fillStyle = hdr;
+    ctx.fillRect(startX, startY, menuWidth, headerH);
+    ctx.fillStyle = "#7995a3";
+    ctx.fillRect(startX, startY + headerH - 1, menuWidth, 1);
 
     // Title
-    const titleFontSize = Math.floor(12 * this.scale);
-    ctx.font = `bold ${titleFontSize}px sans-serif`;
-    ctx.fillStyle = SCORE_COLOR;
+    const titleFontSize = Math.floor(11 * this.scale);
+    ctx.font = `700 ${titleFontSize}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+    ctx.fillStyle = "#111111";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(
-      title,
-      this.width / 2,
-      startY + titleHeight / 2
-    );
+    ctx.fillText(title, this.width / 2, startY + headerH / 2);
 
     // Subtitle (e.g. win count)
     if (subtitle) {
-      const subtitleFontSize = Math.floor(9 * this.scale);
-      ctx.font = `${subtitleFontSize}px sans-serif`;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+      const subtitleFontSize = Math.floor(10 * this.scale);
+      ctx.font = `500 ${subtitleFontSize}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+      ctx.fillStyle = "#333333";
       ctx.fillText(
         subtitle,
         this.width / 2,
-        startY + titleHeight + subtitleHeight / 2
+        startY + headerH + subtitleHeight / 2
       );
     }
 
     // Items
-    const itemFontSize = Math.floor(11 * this.scale);
-    const itemStartY = startY + titleHeight + subtitleHeight;
+    const itemFontSize = Math.floor(11.5 * this.scale);
+    const itemStartY = startY + headerH + subtitleHeight;
 
     for (let i = 0; i < labels.length; i++) {
       const itemY = itemStartY + i * itemHeight;
+      const isSelected = i === selectedIndex;
 
-      if (i === selectedIndex) {
-        ctx.fillStyle = MENU_HIGHLIGHT;
-        this.roundRect(
-          startX + 6 * this.scale,
-          itemY + 2 * this.scale,
-          menuWidth - 12 * this.scale,
-          itemHeight - 4 * this.scale,
-          4
-        );
-        ctx.fill();
+      if (isSelected) {
+        const sel = ctx.createLinearGradient(0, itemY, 0, itemY + itemHeight);
+        sel.addColorStop(0, "#52a8fa");
+        sel.addColorStop(1, "#2076eb");
+        ctx.fillStyle = sel;
+        ctx.fillRect(startX, itemY, menuWidth, itemHeight);
+      } else {
+        ctx.fillStyle = "#e0e3e7";
+        ctx.fillRect(startX, itemY, menuWidth, 1);
       }
 
-      ctx.font = `${itemFontSize}px sans-serif`;
-      ctx.fillStyle = SCORE_COLOR;
+      ctx.font = `600 ${itemFontSize}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+      ctx.fillStyle = isSelected ? "#ffffff" : "#111111";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(labels[i], this.width / 2, itemY + itemHeight / 2);
     }
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.roundRect(startX, startY, menuWidth, totalHeight, 6 * this.scale);
+    ctx.strokeStyle = "#8f96a0";
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
 
   private getHighlight(

@@ -7,6 +7,7 @@ import {
   WinMenuItem,
 } from "./types";
 import * as Engine from "./SolitaireEngine";
+import { gameSounds } from "@/utils/gameSound";
 import { SelectionManager } from "./SelectionManager";
 import { Renderer } from "./Renderer";
 import { AnimationManager } from "./AnimationManager";
@@ -189,10 +190,15 @@ export default class Game {
     }
 
     // Try to pick up card(s)
-    if (!Engine.canPickUp(this.gameState, target)) return;
+    if (!Engine.canPickUp(this.gameState, target)) {
+      gameSounds.cardInvalid();
+      return;
+    }
 
     const heldCards = Engine.getHeldCards(this.gameState, target);
     if (heldCards.length === 0) return;
+
+    gameSounds.cardSelect();
 
     const validTargets = Engine.getValidDropTargets(
       this.gameState,
@@ -230,6 +236,7 @@ export default class Game {
     this.pushUndo();
     this.gameState = Engine.drawFromStock(this.gameState);
     this.selection.rebuildAndClamp(this.gameState);
+    gameSounds.cardDraw();
 
     // Animate the drawn card from stock to waste
     if (this.gameState.waste.length > oldState.waste.length) {
@@ -267,7 +274,18 @@ export default class Game {
     );
 
     if (result === null) {
+      gameSounds.cardInvalid();
       return;
+    }
+
+    if (dropTarget.type === "foundation") {
+      const r =
+        ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"].indexOf(
+          String(selState.heldCards[0]?.rank ?? "")
+        ) + 1 || 1;
+      gameSounds.cardFoundation(r);
+    } else {
+      gameSounds.cardPlace();
     }
 
     // Compute the "from" position using old state
@@ -328,6 +346,7 @@ export default class Game {
       this.saveWinCount();
       this.selection.setPhase("won");
       this.winMenuIndex = 0;
+      gameSounds.gameWin();
       return;
     }
 
@@ -377,6 +396,11 @@ export default class Game {
       this.checkForLoss();
       return;
     }
+    gameSounds.cardFoundation(
+      ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"].indexOf(
+        String(card.rank)
+      ) + 1 || 1
+    );
 
     // Compute destination using the new state, but don't apply it yet
     const toPos = this.renderer.getTargetPosition(result, foundationTarget);
