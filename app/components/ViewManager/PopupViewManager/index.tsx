@@ -15,6 +15,7 @@ const RootContainer = styled.div<ContainerProps>`
   width: 100%;
   background: ${({ $isHidden }) =>
     $isHidden ? "transparent" : "rgba(0, 0, 0, 0.3)"};
+  pointer-events: ${({ $isHidden }) => ($isHidden ? "none" : "auto")};
   transition: all 0.25s ease;
 `;
 

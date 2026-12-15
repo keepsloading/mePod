@@ -316,7 +316,7 @@ export const ClickWheel = ({
 
     setTimeout(() => {
       hasScrolledRef.current = false;
-    }, 50);
+    }, 150);
   }, []);
 
   const handlePanStart = useCallback((event: PointerEvent) => {

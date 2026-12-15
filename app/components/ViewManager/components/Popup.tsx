@@ -26,93 +26,96 @@ export const RootContainer = styled(motion.div)<RootContainerProps>`
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 8px;
+  padding: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: stretch;
+  background: #ffffff;
 `;
 
 interface ContentTransitionContainerProps {
   $isHidden: boolean;
 }
 
-/** Slides the view in from the bottom if it is at the top of the stack. */
+/** Full-screen 6th-gen iPod Classic confirmation dialogue. */
 const ContentTransitionContainer = styled.div<ContentTransitionContainerProps>`
   position: relative;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(
-    180deg,
-    #a2a8b7 0%,
-    rgba(38, 52, 88, 0.94) 20.6%,
-    #28365a 100%
-  );
-  width: 90%;
-  max-width: 92%;
-  max-height: 100%;
-  padding: 8px 10px;
-  box-shadow: 0px 6px 5px rgba(0, 0, 0, 0.39);
-  border: 2.5px solid white;
-  border-radius: 12px;
-  color: white;
+  background: #ffffff;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: #111111;
   font-weight: 500;
   text-align: center;
   overflow: hidden;
 `;
 
 const TitleText = styled.h3`
-  margin: 2px 0 4px;
-  font-size: 14px;
+  margin: 0;
+  height: 20px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #111111;
+  background: linear-gradient(180deg, #feffff 0%, #b1b6b9 100%);
+  border-bottom: 1px solid #7995a3;
   flex-shrink: 0;
 `;
 
 const DescriptionText = styled.p`
-  margin: 2px 0 6px;
-  font-size: 12px;
-  line-height: 1.35;
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.4;
   font-weight: 400;
+  color: #222222;
   white-space: pre-line;
   overflow-wrap: anywhere;
   word-break: break-word;
   overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1 1 auto;
   min-height: 0;
 `;
 
 const OptionsContainer = styled.div`
   display: flex;
-  gap: 6px;
+  flex-direction: column;
   flex-shrink: 0;
 `;
 
 const OptionText = styled.h3`
   margin: 0;
-  padding: 5px 6px;
+  padding: 6px 10px;
   font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: linear-gradient(180deg, #8c94a8 0%, #334164 44.97%, #445070 100%);
-  border: 2px solid #242e47;
-  border-radius: 8px;
-
-  text-shadow: 0px 0px 1px #505050;
+  color: inherit;
 `;
 
 const OptionContainer = styled.div<{ $highlighted: boolean }>`
-  flex: 1;
+  width: 100%;
   min-width: 0;
   text-align: center;
-  border: 2px solid transparent;
-  margin-top: 4px;
+  border-top: 1px solid #e0e3e7;
+  cursor: pointer;
+  color: #111111;
+  background: #ffffff;
 
   ${({ $highlighted }) =>
     $highlighted &&
     css`
-      ${OptionText} {
-        border: 2px solid #ececec;
-        filter: brightness(120%);
-      }
+      color: #ffffff;
+      background: linear-gradient(180deg, #52a8fa 0%, #2076eb 100%);
+      border-top-color: #2c7be5;
     `};
 `;
 
@@ -150,6 +153,7 @@ const Popup = ({ viewStack, index, isHidden }: Props) => {
   useOptionSelect({ id: viewOptions.id, options: listOptions, index: scrollIndex });
 
   useEventListener<IpodEvent>("centerclick", () => {
+    if (isHidden) return;
     hideView();
   });
 
@@ -167,6 +171,12 @@ const Popup = ({ viewStack, index, isHidden }: Props) => {
             <OptionContainer
               key={`popup-option-${option.label}`}
               $highlighted={scrollIndex === i}
+              onClick={() => {
+                if (option.type === "action") {
+                  option.onSelect();
+                }
+                hideView();
+              }}
             >
               <OptionText>{option.label}</OptionText>
             </OptionContainer>
