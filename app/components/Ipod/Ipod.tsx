@@ -1,5 +1,5 @@
 "use client";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import {
   AudioPlayerProvider,
@@ -144,6 +144,10 @@ const StartupGate = ({ children }: { children: React.ReactNode }) => {
 const Ipod = () => {
   const [queryClient] = useState(() => new QueryClient());
   const [mouseControlEnabled, setMouseControlEnabled] = useState(false);
+  const [isFlipping, setIsFlipping] = useState(false);
+  const [flipDeg, setFlipDeg] = useState(0);
+  const prevSideRef = useRef<"front" | "back" | null>(null);
+  const flipTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!mouseControlEnabled) return;
@@ -167,7 +171,31 @@ const Ipod = () => {
             <StartupGate>
               <AudioPlayerProvider>
                 <SettingsContext.Consumer>
-                  {([{ deviceTheme, deviceSide, clickSoundEnabled }, setSettings]) => (
+                  {([{ deviceTheme, deviceSide, clickSoundEnabled }, setSettings]) => {
+                    if (prevSideRef.current === null) {
+                      prevSideRef.current = deviceSide;
+                      if (deviceSide === "back" && flipDeg !== 180) {
+                        queueMicrotask(() => setFlipDeg(180));
+                      }
+                    } else if (prevSideRef.current !== deviceSide) {
+                      prevSideRef.current = deviceSide;
+                      if (flipTimerRef.current !== null) {
+                        window.clearTimeout(flipTimerRef.current);
+                      }
+                      queueMicrotask(() => {
+                        setIsFlipping(true);
+                        setFlipDeg((deg) => deg + 180);
+                      });
+                      flipTimerRef.current = window.setTimeout(() => {
+                        flipTimerRef.current = null;
+                        setIsFlipping(false);
+                        if (deviceSide === "front") {
+                          setFlipDeg(0);
+                        }
+                      }, 1150);
+                    }
+                    const is3d = isFlipping || deviceSide === "back";
+                    return (
                     <>
                       <MouseControlButton
                         type="button"
@@ -185,7 +213,7 @@ const Ipod = () => {
                         }
                         onClick={() => {
                           if (clickSoundEnabled) {
-                            playClickSound();
+                            playClickSound("press");
                           }
                           setMouseControlEnabled((enabled) => !enabled);
                         }}
@@ -256,10 +284,29 @@ const Ipod = () => {
                         </svg>
                       </FlipCaseButton>
                       <ShellFlipWrapper>
-                        <ShellFlipper $flipped={deviceSide === "back"}>
+                        <ShellFlipper
+                          $flipDeg={flipDeg}
+                          $is3d={is3d}
+                          onTransitionEnd={(e) => {
+                            if (
+                              e.target === e.currentTarget &&
+                              e.propertyName === "transform"
+                            ) {
+                              if (flipTimerRef.current !== null) {
+                                window.clearTimeout(flipTimerRef.current);
+                                flipTimerRef.current = null;
+                              }
+                              setIsFlipping(false);
+                              if (deviceSide === "front") {
+                                setFlipDeg(0);
+                              }
+                            }
+                          }}
+                        >
                           <Shell
                             $deviceTheme={deviceTheme}
                             $hidden={deviceSide === "back"}
+                            $is3d={is3d}
                           >
                             <Sticker $deviceTheme={deviceTheme} />
                             <Sticker2 $deviceTheme={deviceTheme} />
@@ -279,22 +326,34 @@ const Ipod = () => {
                           >
                             <BackCase />
                           </BackShell>
-                          <MidChassisSlice $deviceTheme={deviceTheme} $z={4.5} />
-                          <MidChassisSlice $deviceTheme={deviceTheme} $z={0} />
-                          <MidChassisSlice $deviceTheme={deviceTheme} $z={-4.5} />
-                          <SideEdgeLeft $deviceTheme={deviceTheme} />
-                          <SideEdgeRight $deviceTheme={deviceTheme} />
-                          <SideEdgeTop $deviceTheme={deviceTheme}>
-                            <HoldSwitch />
-                            <HeadphoneJack />
-                          </SideEdgeTop>
-                          <SideEdgeBottom $deviceTheme={deviceTheme}>
-                            <DockSlot />
-                          </SideEdgeBottom>
+                          {is3d && (
+                            <>
+                              {[
+                                18.5, 16, 13.5, 11, 8.5, 6, 3.5, 0, -3.5, -6,
+                                -8.5, -11, -13.5, -16, -18.5,
+                              ].map((z) => (
+                                <MidChassisSlice
+                                  key={z}
+                                  $deviceTheme={deviceTheme}
+                                  $z={z}
+                                />
+                              ))}
+                              <SideEdgeLeft $deviceTheme={deviceTheme} />
+                              <SideEdgeRight $deviceTheme={deviceTheme} />
+                              <SideEdgeTop $deviceTheme={deviceTheme}>
+                                <HoldSwitch />
+                                <HeadphoneJack />
+                              </SideEdgeTop>
+                              <SideEdgeBottom $deviceTheme={deviceTheme}>
+                                <DockSlot />
+                              </SideEdgeBottom>
+                            </>
+                          )}
                         </ShellFlipper>
                       </ShellFlipWrapper>
                     </>
-                  )}
+                    );
+                  }}
                 </SettingsContext.Consumer>
               </AudioPlayerProvider>
             </StartupGate>

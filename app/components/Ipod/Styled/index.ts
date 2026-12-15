@@ -71,6 +71,7 @@ export const ShellFlipWrapper = styled.div`
     height: 100dvh;
     min-height: 100dvh;
     max-height: unset;
+    perspective: 2200px;
   }
 
   @keyframes descend {
@@ -86,14 +87,23 @@ export const ShellFlipWrapper = styled.div`
   }
 `;
 
-export const ShellFlipper = styled.div<{ $flipped: boolean }>`
+export const ShellFlipper = styled.div<{
+  $flipDeg: number;
+  $is3d: boolean;
+}>`
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  transform: ${({ $flipped }) =>
-    $flipped ? "rotateY(180deg)" : "rotateY(0deg)"};
+  transform-style: ${({ $is3d }) => ($is3d ? "preserve-3d" : "flat")};
+  transition: ${({ $is3d }) =>
+    $is3d ? "transform 1.1s cubic-bezier(0.42, 0.08, 0.32, 1)" : "none"};
+  transform: ${({ $flipDeg, $is3d }) =>
+    !$is3d ? "none" : `translateZ(-20px) rotateY(${$flipDeg}deg)`};
+
+  ${Screen.SM.MediaQuery} {
+    transform: ${({ $flipDeg, $is3d }) =>
+      !$is3d ? "none" : `translateZ(-8px) rotateY(${$flipDeg}deg)`};
+  }
 `;
 
 const BaseShell = styled.div`
@@ -131,13 +141,14 @@ const BaseShell = styled.div`
 export const Shell = styled(BaseShell)<{
   $deviceTheme: DeviceThemeName;
   $hidden?: boolean;
+  $is3d?: boolean;
 }>`
   background: ${({ $deviceTheme }) => getTheme($deviceTheme).body.background};
-  transform: translateZ(9px);
+  transform: ${({ $is3d }) => ($is3d ? "translateZ(20px)" : "none")};
   pointer-events: ${({ $hidden }) => ($hidden ? "none" : "auto")};
 
   ${Screen.SM.MediaQuery} {
-    transform: none;
+    transform: ${({ $is3d }) => ($is3d ? "translateZ(8px)" : "none")};
     padding: max(env(safe-area-inset-top), 14px) 16px
       max(env(safe-area-inset-bottom), 14px);
     justify-content: space-between;
@@ -187,9 +198,17 @@ const getBackShellBackground = (deviceTheme: DeviceThemeName) => {
 
 const getSideEdgeGradient = (
   deviceTheme: DeviceThemeName,
-  axis: "vertical" | "horizontal"
+  axis: "vertical" | "horizontal",
+  reverse = false
 ) => {
-  const angle = axis === "vertical" ? "90deg" : "180deg";
+  const angle =
+    axis === "vertical"
+      ? reverse
+        ? "270deg"
+        : "90deg"
+      : reverse
+        ? "0deg"
+        : "180deg";
   switch (deviceTheme) {
     case "u2":
       return `linear-gradient(
@@ -211,14 +230,17 @@ const getSideEdgeGradient = (
       )`;
     case "black":
     default:
-      // Authentic iPod Classic split-bevel edge: anodized front lip -> mirror stainless-steel band
+      // Authentic 6th-gen iPod Classic: curved mirror stainless steel back -> crisp seam -> thin anodized front bezel
       return `linear-gradient(
         ${angle},
-        #8a929b 0%,
-        #e4e8ec 28%,
-        #ffffff 50%,
-        #cfd5dc 72%,
-        #7f8790 100%
+        #4e555e 0%,
+        #b9c1ca 14%,
+        #f7f9fb 38%,
+        #ffffff 56%,
+        #cfd6de 78%,
+        #1e2228 84%,
+        #3b4048 92%,
+        #23272e 100%
       )`;
   }
 };
@@ -227,7 +249,7 @@ export const BackShell = styled(BaseShell)<{
   $deviceTheme: DeviceThemeName;
   $hidden?: boolean;
 }>`
-  transform: rotateY(180deg) translateZ(9px);
+  transform: rotateY(180deg) translateZ(20px);
   pointer-events: ${({ $hidden }) => ($hidden ? "none" : "auto")};
   background: ${({ $deviceTheme }) => getBackShellBackground($deviceTheme)};
   box-shadow: ${({ $deviceTheme }) =>
@@ -236,7 +258,7 @@ export const BackShell = styled(BaseShell)<{
       : "inset 0 0 2.4em rgba(40, 44, 50, 0.78), inset 0 2px 3px rgba(255, 255, 255, 0.75)"};
 
   ${Screen.SM.MediaQuery} {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(8px);
   }
 `;
 
@@ -245,10 +267,6 @@ const BaseSideEdge = styled.div<{ $deviceTheme: DeviceThemeName }>`
   pointer-events: none;
   backface-visibility: visible;
   border-radius: 0;
-
-  ${Screen.SM.MediaQuery} {
-    display: none;
-  }
 `;
 
 export const MidChassisSlice = styled.div<{
@@ -260,51 +278,72 @@ export const MidChassisSlice = styled.div<{
   border-radius: 30px;
   pointer-events: none;
   transform: translateZ(${({ $z }) => `${$z}px`});
-  background: ${({ $deviceTheme }) =>
-    $deviceTheme === "u2"
-      ? "#1e232a"
-      : $deviceTheme === "mnelia"
-        ? "#8c72b8"
-        : "#b7bec6"};
+  background: ${({ $deviceTheme, $z }) => {
+    if ($deviceTheme === "u2") {
+      return $z > 14 ? "#14171c" : "#2b313c";
+    }
+    if ($deviceTheme === "mnelia") {
+      return $z > 14 ? "#7a63ab" : "#b899d6";
+    }
+    if ($z > 14) {
+      return "#2b3038";
+    }
+    return "linear-gradient(90deg, #98a0aa 0%, #f5f7f9 5%, #dde3e9 15%, #dde3e9 85%, #f5f7f9 95%, #98a0aa 100%)";
+  }};
 
   ${Screen.SM.MediaQuery} {
-    display: none;
+    border-radius: 0;
+    display: ${({ $z }) => (Math.abs($z) > 7 ? "none" : "block")};
   }
 `;
 
 export const SideEdgeLeft = styled(BaseSideEdge)`
   top: 29px;
   bottom: 29px;
-  left: -9px;
-  width: 18px;
+  left: -20px;
+  width: 40px;
   transform-origin: center;
   transform: rotateY(-90deg);
   background: ${({ $deviceTheme }) =>
     getSideEdgeGradient($deviceTheme, "vertical")};
   box-shadow:
-    inset 0 8px 12px rgba(0, 0, 0, 0.25),
-    inset 0 -8px 12px rgba(0, 0, 0, 0.28);
+    inset 0 6px 10px rgba(0, 0, 0, 0.22),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.25);
+
+  ${Screen.SM.MediaQuery} {
+    top: 0;
+    bottom: 0;
+    left: -8px;
+    width: 16px;
+  }
 `;
 
 export const SideEdgeRight = styled(BaseSideEdge)`
   top: 29px;
   bottom: 29px;
-  right: -9px;
-  width: 18px;
+  right: -20px;
+  width: 40px;
   transform-origin: center;
   transform: rotateY(90deg);
   background: ${({ $deviceTheme }) =>
-    getSideEdgeGradient($deviceTheme, "vertical")};
+    getSideEdgeGradient($deviceTheme, "vertical", true)};
   box-shadow:
-    inset 0 8px 12px rgba(0, 0, 0, 0.25),
-    inset 0 -8px 12px rgba(0, 0, 0, 0.28);
+    inset 0 6px 10px rgba(0, 0, 0, 0.22),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.25);
+
+  ${Screen.SM.MediaQuery} {
+    top: 0;
+    bottom: 0;
+    right: -8px;
+    width: 16px;
+  }
 `;
 
 export const SideEdgeTop = styled(BaseSideEdge)`
   left: 29px;
   right: 29px;
-  top: -9px;
-  height: 18px;
+  top: -20px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -313,13 +352,20 @@ export const SideEdgeTop = styled(BaseSideEdge)`
   transform: rotateX(90deg);
   background: ${({ $deviceTheme }) =>
     getSideEdgeGradient($deviceTheme, "horizontal")};
+
+  ${Screen.SM.MediaQuery} {
+    left: 0;
+    right: 0;
+    top: -8px;
+    height: 16px;
+  }
 `;
 
 export const SideEdgeBottom = styled(BaseSideEdge)`
   left: 29px;
   right: 29px;
-  bottom: -9px;
-  height: 18px;
+  bottom: -20px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -327,6 +373,13 @@ export const SideEdgeBottom = styled(BaseSideEdge)`
   transform: rotateX(-90deg);
   background: ${({ $deviceTheme }) =>
     getSideEdgeGradient($deviceTheme, "horizontal")};
+
+  ${Screen.SM.MediaQuery} {
+    left: 0;
+    right: 0;
+    bottom: -8px;
+    height: 16px;
+  }
 `;
 
 export const HoldSwitch = styled.div`
