@@ -18,8 +18,8 @@ mePod is a web music player built around the feel of an iPod click wheel. You ca
 
 ## Features
 
-- **Themes and games:** Silver, Black and U2 Edition themes, plus Brick and Solitaire.
-- **Native controls:** Hardware media keys, Android and desktop Media Session controls, click-wheel sounds and haptic feedback.
+- **Themes, back case, and games:** Silver, Black and U2 Edition themes, a flippable 3D chrome back case (with flip sound & haptics), customizable device name, plus Brick and Solitaire.
+- **Native controls:** Hardware media keys, Android and desktop Media Session controls, mouse scroll-wheel support, click-wheel sounds, haptic feedback, and an online/offline battery indicator.
 - **Installable:** Works as a fullscreen web app (PWA) or in a Brave Trusted Web Activity (`android-twa`).
 
 ## Built with
@@ -30,4 +30,4 @@ YouTube Music and [iPod Classic JS](https://github.com/tvillarete/ipod-classic-j
 
 **License:** MIT. The click wheel sound (`public/sounds/ipod_click.wav`) is by Aditya R under the 4-clause BSD License. See [THIRD_PARTY_NOTICES.md](https://github.com/keepsloading/mePod/blob/master/THIRD_PARTY_NOTICES.md).
 
-**Credits:** mePod is based on iPod Classic JS. This fork adapts the player for YouTube Music and adds mePod branding, click sounds, mobile fullscreen and Android navigation, and changes to Cover Flow and playback controls.
+**Credits:** mePod is based on iPod Classic JS. This fork adapts the player for YouTube Music and adds mePod branding, a flippable 3D back case, custom device naming, click and flip sounds, mobile fullscreen and Android navigation, and changes to Cover Flow and playback controls.
