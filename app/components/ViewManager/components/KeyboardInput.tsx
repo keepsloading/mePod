@@ -29,6 +29,8 @@ export const RootContainer = styled(motion.div)<RootContainerProps>`
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+  user-select: none;
 `;
 
 interface ContentTransitionContainerProps {
@@ -64,16 +66,12 @@ const NativeInput = styled.input`
   font-size: 14px;
   color: white;
   background: rgba(0, 0, 0, 0.65);
-  border: 1px solid #555;
+  border: 1px solid #258af9;
   border-radius: 4px;
   outline: none;
 
   &::placeholder {
     color: rgba(255, 255, 255, 0.55);
-  }
-
-  &:focus {
-    border-color: #258af9;
   }
 `;
 
@@ -204,7 +202,7 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }, 50);
     return () => clearTimeout(timer);
   }, []);
@@ -319,6 +317,13 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
             type="search"
             value={text}
             onChange={handleNativeChange}
+            onBlur={() => {
+              if (!isHidden) {
+                requestAnimationFrame(() => {
+                  inputRef.current?.focus({ preventScroll: true });
+                });
+              }
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();

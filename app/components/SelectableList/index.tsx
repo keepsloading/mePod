@@ -91,6 +91,12 @@ const Container = styled.div`
   width: 100%;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 const LoadingContainer = styled(motion.div)`

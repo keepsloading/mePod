@@ -19,6 +19,8 @@ const ChargeLevelContainer = styled.div`
   position: relative;
   display: flex;
   border: 1px solid #626262ff;
+  border-radius: 1.5px;
+  overflow: hidden;
   background: #54585b
     linear-gradient(180deg, transparent 25%, 65%, rgba(255, 255, 255, 0.5));
 `;
@@ -63,23 +65,27 @@ const BatteryCap = styled.div`
 
 const IconContainer = styled.div`
   position: absolute;
-  height: 100%;
-  width: 100%;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 2px;
   /* bump the icons above the charge level */
   z-index: 1;
 `;
 
 const BoltIcon = styled(Bolt)`
+  display: block;
   opacity: 0.8;
   height: 8px;
+  width: auto;
 `;
 
 const PlugIcon = styled(Plug)`
+  display: block;
   opacity: 0.8;
-  height: 6px;
+  height: 7px;
+  width: auto;
 `;
 
 interface Props {

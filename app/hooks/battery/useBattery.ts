@@ -1,73 +1,39 @@
 import { useEffect, useState } from "react";
 
-declare global {
-  interface BatteryManager extends EventTarget {
-    charging: boolean;
-    chargingTime: number;
-    dischargingTime: number;
-    level: number;
-  }
-
-  interface Navigator {
-    getBattery?: () => Promise<BatteryManager>;
-  }
-}
-
-const noop = () => {};
-
 /**
- * Interfaces with the Battery Management API (if available; at present only in Chromium-based browsers)
- * to return the current battery charge level and charging status.
+ * Reflects device network connectivity in the iPod battery indicator:
+ * - Online: 100% charged and plugged in
+ * - Offline: Low battery (15%, red warning) and unplugged
  */
 const useBattery = () => {
-  const [chargePercent, setChargePercent] = useState<number>(100);
-  const [isCharging, setIsCharging] = useState<boolean>(false);
+  const [isOnline, setIsOnline] = useState<boolean>(true);
 
   useEffect(() => {
-    let detachListeners: () => void = noop;
+    const syncNetworkStatus = () => {
+      setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    };
 
-    const attachListeners = async () => {
-      if (!navigator.getBattery) {
-        return;
-      }
-
-      try {
-        const batteryManager = await navigator.getBattery();
-
-        const onLevelChange = () => {
-          setChargePercent(Math.round(batteryManager.level * 100));
-        };
-
-        const onChargingChange = () => {
-          setIsCharging(batteryManager.charging);
-        };
-
-        batteryManager.addEventListener("levelchange", onLevelChange);
-        batteryManager.addEventListener("chargingchange", onChargingChange);
-
-        onLevelChange();
-        onChargingChange();
-
-        detachListeners = () => {
-          batteryManager.removeEventListener("levelchange", onLevelChange);
-          batteryManager.removeEventListener(
-            "chargingchange",
-            onChargingChange
-          );
-        };
-      } catch (e) {
-        // failed to attach handlers; most likely the request was denied
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        syncNetworkStatus();
       }
     };
 
-    attachListeners();
+    syncNetworkStatus();
+    window.addEventListener("online", syncNetworkStatus);
+    window.addEventListener("offline", syncNetworkStatus);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
-    return () => detachListeners();
-  }, [setChargePercent, setIsCharging]);
+    return () => {
+      window.removeEventListener("online", syncNetworkStatus);
+      window.removeEventListener("offline", syncNetworkStatus);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
 
   return {
-    chargePercent,
-    isCharging,
+    chargePercent: isOnline ? 100 : 15,
+    isCharging: isOnline,
   };
 };
 

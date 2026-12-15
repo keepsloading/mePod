@@ -32,6 +32,12 @@ const ContentTransitionContainer = styled.div<ContentTransitionContainerProps>`
     props.$isHidden ? "translate3d(-100%, 0, 0)" : "translate3d(0, 0, 0)"};
   will-change: transform;
   overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 interface Props {
