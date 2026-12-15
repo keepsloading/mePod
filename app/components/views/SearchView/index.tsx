@@ -1,11 +1,12 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import { defineView } from "@/components/views/defineView";
 import { SplitScreenPreview } from "@/components/previews";
-import { getConditionalOption } from "@/components/SelectableList";
-import { SelectableListOption } from "@/components/SelectableList";
-import SelectableListView from "@/components/SelectableListView";
-import { useEffectOnce, useKeyboardInput } from "@/hooks";
+import SelectableList, {
+  getConditionalOption,
+  SelectableListOption,
+} from "@/components/SelectableList";
+import { useEffectOnce, useKeyboardInput, useSelectableList } from "@/hooks";
 import { useFetchSearchResults } from "@/hooks/utils/useDataFetcher";
 import { APP_URL } from "@/utils/constants/api";
 import { pluralize } from "@/utils/strings";
@@ -87,7 +88,7 @@ const SearchViewComponent = () => {
         type: "view",
         label: "Songs",
         viewId: "songs",
-        props: { songs: songs ?? [] },
+        props: { songs: songs ?? [], radioMode: true },
         imageUrl: `${APP_URL}/song_icon.svg`,
         sublabel: `${songs?.length} ${pluralize(
           "song",
@@ -119,14 +120,25 @@ const SearchViewComponent = () => {
     showKeyboard,
   ]);
 
+  const { activeIndex, setActiveIndex } = useSelectableList({
+    viewId: "search",
+    options,
+  });
+
+  useEffect(() => {
+    if (searchResults && options.length > 1) {
+      setActiveIndex(1);
+    }
+  }, [options.length, searchResults, setActiveIndex]);
+
   useEffectOnce(() => {
     showKeyboard();
   });
 
   return (
-    <SelectableListView
-      viewId="search"
+    <SelectableList
       options={options}
+      activeIndex={activeIndex}
       loading={isFetching}
       emptyMessage="No results"
     />

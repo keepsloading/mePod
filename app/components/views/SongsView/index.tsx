@@ -9,25 +9,30 @@ import * as Utils from "@/utils";
 
 interface Props {
   songs: MediaApi.Song[];
+  radioMode?: boolean;
 }
 
-const SongsViewComponent = ({ songs }: Props) => {
+const SongsViewComponent = ({ songs, radioMode = false }: Props) => {
   const { getSongOptions } = useMediaOptions();
   const options: SelectableListOption[] = useMemo(
     () =>
-      songs.map((song, index) => ({
-        type: "song",
-        label: song.name,
-        sublabel: [song.artistName, song.albumName].filter(Boolean).join(" • ") || "YouTube Music",
-        queueOptions: {
-          songs,
-          startPosition: index,
-        },
-        imageUrl: Utils.getArtwork(50, song.artwork?.url),
-        showNowPlayingView: true,
-        longPressOptions: getSongOptions(song, { songs, startPosition: index }),
-      })) ?? [],
-    [getSongOptions, songs]
+      songs.map((song, index) => {
+        const queueOptions: MediaApi.QueueOptions = radioMode
+          ? { song }
+          : { songs, startPosition: index };
+        return {
+          type: "song",
+          label: song.name,
+          sublabel:
+            [song.artistName, song.albumName].filter(Boolean).join(" • ") ||
+            "YouTube Music",
+          queueOptions,
+          imageUrl: Utils.getArtwork(50, song.artwork?.url),
+          showNowPlayingView: true,
+          longPressOptions: getSongOptions(song, queueOptions),
+        };
+      }) ?? [],
+    [getSongOptions, radioMode, songs]
   );
 
   return (

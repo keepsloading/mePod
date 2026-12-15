@@ -47,14 +47,14 @@ const DiscoverViewComponent = () => {
             );
         },
       },
-      ...songs.map((song, index) => ({
+      ...songs.map((song) => ({
         type: "song" as const,
         label: song.name,
         sublabel: song.artistName ?? "YouTube Music",
         imageUrl: Utils.getArtwork(50, song.artwork?.url),
-        queueOptions: { songs, startPosition: index },
+        queueOptions: { song },
         showNowPlayingView: true,
-        longPressOptions: getSongOptions(song, { songs, startPosition: index }),
+        longPressOptions: getSongOptions(song, { song }),
       })),
     ];
   }, [data?.songs, getSongOptions, play, showPopup, showView]);

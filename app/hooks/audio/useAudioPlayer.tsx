@@ -193,6 +193,28 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         name: queueOptions.playlist?.name,
         artworkUrl: queueOptions.playlist?.artwork?.url,
       });
+
+      // Mimic YouTube Music: when playing a single track (e.g. from Search or Discover),
+      // populate the Up Next radio queue behind the scenes.
+      if (songs.length === 1 && !queueOptions.album && !queueOptions.playlist) {
+        const seedId = songs[0].id;
+        void fetchYoutubeMusic<MediaApi.Song[]>("upnext", { id: seedId })
+          .then((upNextSongs) => {
+            const current = youtubeQueue.current[youtubeQueuePosition.current];
+            if (!current || current.id !== seedId) return;
+            const existingIds = new Set(youtubeQueue.current.map((s) => s.id));
+            const additions = upNextSongs.filter(
+              (s) => !existingIds.has(s.id)
+            );
+            if (additions.length > 0) {
+              syncQueueState(
+                [...youtubeQueue.current, ...additions],
+                youtubeQueuePosition.current
+              );
+            }
+          })
+          .catch(() => {});
+      }
     },
     [playSongAt, syncQueueState]
   );
@@ -328,14 +350,15 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         const nextSongs = await fetchYoutubeMusic<MediaApi.Song[]>("upnext", {
           id: nowPlayingItem.id,
         });
-        const nextSong = nextSongs.find(
-          (song) => song.id !== nowPlayingItem.id
+        const existingIds = new Set(youtubeQueue.current.map((s) => s.id));
+        const additions = nextSongs.filter(
+          (song) => song.id !== nowPlayingItem.id && !existingIds.has(song.id)
         );
-        if (nextSong) {
+        if (additions.length > 0) {
           const nextIndex = youtubeQueuePosition.current + 1;
           const nextQueue = [
             ...youtubeQueue.current.slice(0, nextIndex),
-            nextSong,
+            ...additions,
             ...youtubeQueue.current.slice(nextIndex),
           ];
           syncQueueState(nextQueue, nextIndex);
@@ -392,22 +415,25 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   const updatePlaybackInfo = useCallback(async () => {
     if (!nowPlayingItem) return;
 
-    const currentTime =
+    const elapsed =
       playbackInfo.isPlaying && youtubeStartedAt.current
-        ? playbackInfo.currentTime +
-          (Date.now() - youtubeStartedAt.current) / 1000
-        : playbackInfo.currentTime;
+        ? (Date.now() - youtubeStartedAt.current) / 1000
+        : 0;
     youtubeStartedAt.current = playbackInfo.isPlaying ? Date.now() : undefined;
-    const duration = nowPlayingItem.duration;
-    const boundedTime =
-      duration > 0 ? Math.min(currentTime, duration) : currentTime;
-    setPlaybackInfo((state) => ({
-      ...state,
-      currentTime: boundedTime,
-      timeRemaining: Math.max(duration - boundedTime, 0),
-      percent: duration > 0 ? (boundedTime / duration) * 100 : 0,
-      duration,
-    }));
+    setPlaybackInfo((state) => {
+      const duration =
+        state.duration > 0 ? state.duration : nowPlayingItem.duration;
+      const currentTime = state.currentTime + elapsed;
+      const boundedTime =
+        duration > 0 ? Math.min(currentTime, duration) : currentTime;
+      return {
+        ...state,
+        currentTime: boundedTime,
+        timeRemaining: Math.max(duration - boundedTime, 0),
+        percent: duration > 0 ? (boundedTime / duration) * 100 : 0,
+        duration,
+      };
+    });
   }, [nowPlayingItem, playbackInfo]);
 
   const seekToTime = useCallback(

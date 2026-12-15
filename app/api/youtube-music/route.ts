@@ -921,6 +921,11 @@ export async function GET(request: NextRequest) {
         )[] = [];
         const topResultSongs: MediaApi.Song[] = [];
 
+        const allSongItems: SearchListItem[] = [];
+        const allAlbumItems: SearchListItem[] = [];
+        const allArtistItems: SearchListItem[] = [];
+        const allPlaylistItems: SearchListItem[] = [];
+
         if (allSearch?.contents) {
           for (const shelf of allSearch.contents) {
             if (shelf instanceof YTNodes.MusicCardShelf) {
@@ -953,6 +958,30 @@ export async function GET(request: NextRequest) {
                   topResultItems.push(child);
                 }
               }
+            } else if (
+              shelf instanceof YTNodes.ItemSection ||
+              shelf instanceof YTNodes.MusicShelf
+            ) {
+              for (const child of shelf.contents ?? []) {
+                if (
+                  !(
+                    child instanceof YTNodes.MusicResponsiveListItem ||
+                    child instanceof YTNodes.MusicTwoRowItem
+                  )
+                ) {
+                  continue;
+                }
+                const itemType = child.item_type;
+                if (itemType === "album") {
+                  allAlbumItems.push(child);
+                } else if (itemType === "artist") {
+                  allArtistItems.push(child);
+                } else if (itemType === "playlist") {
+                  allPlaylistItems.push(child);
+                } else if (itemType === "song" || itemType === "video") {
+                  allSongItems.push(child);
+                }
+              }
             }
           }
         }
@@ -983,6 +1012,7 @@ export async function GET(request: NextRequest) {
         }
         for (const song of getSongs([
           ...topResultItems,
+          ...allSongItems,
           ...(allSearch?.songs?.contents ?? []),
           ...extraSongItems,
         ])) {
@@ -1004,17 +1034,17 @@ export async function GET(request: NextRequest) {
         data = {
           songs: Array.from(mergedSongsMap.values()),
           albums: dedupeById(
-            extraAlbumItems
+            [...allAlbumItems, ...extraAlbumItems]
               .map(getAlbum)
               .filter((item): item is NonNullable<typeof item> => !!item)
           ),
           artists: dedupeById(
-            extraArtistItems
+            [...allArtistItems, ...extraArtistItems]
               .map(getArtist)
               .filter((item): item is NonNullable<typeof item> => !!item)
           ),
           playlists: dedupeById(
-            extraPlaylistItems
+            [...allPlaylistItems, ...extraPlaylistItems]
               .map(getPlaylist)
               .filter((item): item is NonNullable<typeof item> => !!item)
           ),

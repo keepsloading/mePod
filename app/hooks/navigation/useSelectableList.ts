@@ -21,6 +21,7 @@ interface UseSelectableListOptions {
 
 interface UseSelectableListResult {
   activeIndex: number;
+  setActiveIndex: React.Dispatch<React.SetStateAction<number>>;
 }
 
 const useSelectableList = ({
@@ -33,7 +34,7 @@ const useSelectableList = ({
   // eslint-disable-next-line react-hooks/rules-of-hooks
   if (hideOnMenu) useMenuHideView(viewId);
 
-  const [activeIndex] = useScrollHandler(
+  const [activeIndex, setActiveIndex] = useScrollHandler(
     viewId,
     options,
     selectedOption,
@@ -42,7 +43,7 @@ const useSelectableList = ({
 
   useOptionSelect({ id: viewId, options, index: activeIndex });
 
-  return { activeIndex };
+  return { activeIndex, setActiveIndex };
 };
 
 export default useSelectableList;

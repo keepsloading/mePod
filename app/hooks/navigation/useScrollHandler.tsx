@@ -40,7 +40,7 @@ const useScrollHandler = (
    * Useful for fetching the next page of data before the user reaches the end of the list.
    */
   onNearEndOfList?: (currentLength: number) => void
-): [number] => {
+): [number, React.Dispatch<React.SetStateAction<number>>] => {
   const { triggerHaptics } = useHapticFeedback();
   const { viewStack, setPreview } = useViewContext();
   const [index, setIndex] = useState(getInitIndex(options, selectedOption));
@@ -129,7 +129,7 @@ const useScrollHandler = (
   useEventListener<IpodEvent>("forwardscroll", handleForwardScroll);
   useEventListener<IpodEvent>("backwardscroll", handleBackwardScroll);
 
-  return [index];
+  return [index, setIndex];
 };
 
 export default useScrollHandler;
