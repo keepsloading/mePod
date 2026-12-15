@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { SplitScreenPreview } from "@/components/previews";
 import { defineView } from "@/components/views/defineView";
-import { useMenuHideView, useViewContext } from "@/hooks";
+import { useViewContext } from "@/hooks";
 import styled from "styled-components";
 
 import Game from "./Game";
@@ -27,7 +27,6 @@ const Canvas = styled.canvas`
 `;
 
 const BrickGameComponent = () => {
-  useMenuHideView("brickGame");
   const { hideView } = useViewContext();
   const hideViewRef = useRef(hideView);
   hideViewRef.current = hideView;
