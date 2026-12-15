@@ -29,6 +29,8 @@ const Canvas = styled.canvas`
 const BrickGameComponent = () => {
   useMenuHideView("brickGame");
   const { hideView } = useViewContext();
+  const hideViewRef = useRef(hideView);
+  hideViewRef.current = hideView;
   const gameRef = useRef<Game | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -56,9 +58,11 @@ const BrickGameComponent = () => {
     const context = canvasRef.current.getContext("2d");
     if (!context) return;
 
-    context.scale(dpr, dpr);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const game = new Game(dimensions.width, dimensions.height, hideView);
+    const game = new Game(dimensions.width, dimensions.height, () =>
+      hideViewRef.current()
+    );
     game.init();
     gameRef.current = game;
 
@@ -66,7 +70,7 @@ const BrickGameComponent = () => {
       game.cleanup();
       gameRef.current = null;
     };
-  }, [dimensions, dpr, hideView]);
+  }, [dimensions, dpr]);
 
   return (
     <RootContainer ref={containerRef}>

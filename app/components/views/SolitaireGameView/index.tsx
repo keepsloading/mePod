@@ -22,6 +22,8 @@ const Canvas = styled.canvas`
 
 const SolitaireGameComponent = () => {
   const { hideView } = useViewContext();
+  const hideViewRef = useRef(hideView);
+  hideViewRef.current = hideView;
   const gameRef = useRef<Game | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -65,9 +67,11 @@ const SolitaireGameComponent = () => {
     const context = canvasRef.current.getContext("2d");
     if (!context) return;
 
-    context.scale(dpr, dpr);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const game = new Game(dimensions.width, dimensions.height, hideView);
+    const game = new Game(dimensions.width, dimensions.height, () =>
+      hideViewRef.current()
+    );
     game.init();
     gameRef.current = game;
 
@@ -75,7 +79,7 @@ const SolitaireGameComponent = () => {
       game.cleanup();
       gameRef.current = null;
     };
-  }, [dimensions.width > 0 && dimensions.height > 0, dpr, hideView]);
+  }, [dimensions.width > 0 && dimensions.height > 0, dpr]);
 
   // Resize game when dimensions change (without re-creating)
   useEffect(() => {

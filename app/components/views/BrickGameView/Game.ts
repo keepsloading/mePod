@@ -148,7 +148,13 @@ class App {
   canvasHeight: number;
   scale: number;
   private onQuit: (() => void) | null;
-  private eventListeners: Array<{ event: string; handler: EventListener }>;
+  private backgroundGradient: CanvasGradient | null = null;
+  private lastFrameTime: number | null = null;
+  private eventListeners: Array<{
+    event: string;
+    handler: EventListener;
+    capture?: boolean;
+  }>;
 
   constructor(
     canvasWidth?: number,
@@ -192,8 +198,8 @@ class App {
 
       this.eventListeners.push(
         { event: "centerclick", handler: centerClickHandler },
-        { event: "forwardscroll", handler: forwardScrollHandler },
-        { event: "backwardscroll", handler: backwardScrollHandler }
+        { event: "forwardscroll", handler: forwardScrollHandler, capture: true },
+        { event: "backwardscroll", handler: backwardScrollHandler, capture: true }
       );
 
       this.setupBricks();
@@ -249,18 +255,25 @@ class App {
     }
   };
 
-  update = () => {
+  update = (timestamp?: number) => {
+    const now = typeof timestamp === "number" ? timestamp : performance.now();
+    const dt =
+      this.lastFrameTime !== null
+        ? Math.min(Math.max((now - this.lastFrameTime) / (1000 / 60), 0.25), 2.5)
+        : 1;
+    this.lastFrameTime = now;
+
     this.clearContext();
 
     if (this.phase !== "gameOver") {
-      this.player.update();
+      this.player.update(dt);
     }
 
     this.player.draw();
     this.drawBricks();
 
     if (this.phase !== "gameOver") {
-      this.ball.update();
+      this.ball.update(dt);
     } else {
       this.ball.draw();
     }
@@ -271,22 +284,25 @@ class App {
       this.drawGameOverOverlay();
     }
 
-    this.animationFrameId = requestAnimationFrame(() => {
-      this.update();
+    this.animationFrameId = requestAnimationFrame((nextTimestamp) => {
+      this.update(nextTimestamp);
     });
   };
 
   clearContext = () => {
     if (this.context && this.canvas) {
-      const gradient = this.context.createLinearGradient(
-        0,
-        0,
-        0,
-        this.canvasHeight
-      );
-      gradient.addColorStop(0.5, GAME_CONSTANTS.CANVAS.BACKGROUND.TOP);
-      gradient.addColorStop(1, GAME_CONSTANTS.CANVAS.BACKGROUND.BOTTOM);
-      this.context.fillStyle = gradient;
+      if (!this.backgroundGradient) {
+        const gradient = this.context.createLinearGradient(
+          0,
+          0,
+          0,
+          this.canvasHeight
+        );
+        gradient.addColorStop(0.5, GAME_CONSTANTS.CANVAS.BACKGROUND.TOP);
+        gradient.addColorStop(1, GAME_CONSTANTS.CANVAS.BACKGROUND.BOTTOM);
+        this.backgroundGradient = gradient;
+      }
+      this.context.fillStyle = this.backgroundGradient;
       this.context.fillRect(0, 0, this.canvasWidth, this.canvasHeight);
     }
   };
@@ -363,10 +379,11 @@ class App {
       this.animationFrameId = null;
     }
 
-    this.eventListeners.forEach(({ event, handler }) => {
-      window.removeEventListener(event, handler);
+    this.eventListeners.forEach(({ event, handler, capture }) => {
+      window.removeEventListener(event, handler, capture);
     });
     this.eventListeners = [];
+    this.lastFrameTime = null;
 
     this.initialized = false;
   };
@@ -572,12 +589,12 @@ class Player {
     );
   };
 
-  update = () => {
+  update = (dt = 1) => {
     // Apply velocity to position
-    this.position.x += this.physics.velocity;
+    this.position.x += this.physics.velocity * dt;
 
     // Apply friction to slow down
-    this.physics.velocity *= this.physics.friction;
+    this.physics.velocity *= Math.pow(this.physics.friction, dt);
 
     // Stop if velocity is very small
     if (
@@ -709,14 +726,22 @@ class Ball {
     this.physics.speed = speed;
   };
 
-  update = () => {
+  update = (dt = 1) => {
     if (!this.app.canvas) {
       return;
     }
 
-    if (this.position.x < 0 || this.position.x > this.app.canvasWidth)
-      this.direction.x = -this.direction.x;
-    if (this.position.y < 0) this.direction.y = -this.direction.y;
+    if (this.position.x <= 0) {
+      this.position.x = 0;
+      this.direction.x = Math.abs(this.direction.x);
+    } else if (this.position.x >= this.app.canvasWidth) {
+      this.position.x = this.app.canvasWidth;
+      this.direction.x = -Math.abs(this.direction.x);
+    }
+    if (this.position.y <= 0) {
+      this.position.y = 0;
+      this.direction.y = Math.abs(this.direction.y);
+    }
     if (this.position.y > this.app.canvasHeight) this.app.die();
 
     if (this.app.phase === "playing") {
@@ -724,8 +749,8 @@ class Ball {
       this.checkCollisionWithBricks();
 
       if (this.app.phase === "playing") {
-        this.position.x += this.physics.speed * this.direction.x;
-        this.position.y += this.physics.speed * this.direction.y;
+        this.position.x += this.physics.speed * dt * this.direction.x;
+        this.position.y += this.physics.speed * dt * this.direction.y;
       }
     }
 
@@ -823,49 +848,47 @@ class Brick {
     this.position = { x: 0, y: 0 };
   }
 
+  private cachedGradient: CanvasGradient | null = null;
+
   draw = () => {
     if (!this.app.context) {
       return;
     }
 
+    const ctx = this.app.context;
     const colorConfig = GAME_CONSTANTS.BRICK.COLORS[this.color];
     const spacing = GAME_CONSTANTS.BRICK.SPACING * this.app.scale;
     const brickWidth = this.size.width - spacing;
     const brickHeight = this.size.height - spacing;
 
-    const gradient = this.app.context.createLinearGradient(
-      this.position.x,
-      this.position.y,
-      this.position.x,
-      this.position.y + brickHeight
-    );
-    gradient.addColorStop(0, colorConfig.TOP);
-    gradient.addColorStop(0.5, colorConfig.BOTTOM);
+    if (!this.cachedGradient) {
+      const gradient = ctx.createLinearGradient(
+        this.position.x,
+        this.position.y,
+        this.position.x,
+        this.position.y + brickHeight
+      );
+      gradient.addColorStop(0, colorConfig.TOP);
+      gradient.addColorStop(0.5, colorConfig.BOTTOM);
+      this.cachedGradient = gradient;
+    }
 
-    this.app.context.shadowColor = GAME_CONSTANTS.CANVAS.SHADOW.BRICK_COLOR;
-    this.app.context.shadowBlur =
-      GAME_CONSTANTS.CANVAS.SHADOW.BRICK_BLUR * this.app.scale;
-    this.app.context.shadowOffsetX = 0;
-    this.app.context.shadowOffsetY =
-      GAME_CONSTANTS.CANVAS.SHADOW.OFFSET_Y * this.app.scale;
-
-    this.app.context.fillStyle = gradient;
-    this.app.context.beginPath();
-    this.app.context.roundRect(
+    // Crisp lightweight drop shadow (avoids expensive per-brick shadowBlur every frame)
+    const shadowOffset = GAME_CONSTANTS.CANVAS.SHADOW.OFFSET_Y * this.app.scale;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+    ctx.fillRect(
       this.position.x,
-      this.position.y,
+      this.position.y + shadowOffset,
       brickWidth,
-      brickHeight,
-      0
+      brickHeight
     );
-    this.app.context.fill();
 
-    this.app.context.shadowColor = "transparent";
-    this.app.context.shadowBlur = 0;
+    ctx.fillStyle = this.cachedGradient;
+    ctx.fillRect(this.position.x, this.position.y, brickWidth, brickHeight);
 
-    this.app.context.strokeStyle = colorConfig.BOTTOM;
-    this.app.context.lineWidth = GAME_CONSTANTS.CANVAS.BORDER.LINE_WIDTH;
-    this.app.context.stroke();
+    ctx.strokeStyle = colorConfig.BOTTOM;
+    ctx.lineWidth = GAME_CONSTANTS.CANVAS.BORDER.LINE_WIDTH;
+    ctx.strokeRect(this.position.x, this.position.y, brickWidth, brickHeight);
   };
 }
 
