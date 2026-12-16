@@ -48,10 +48,6 @@ async function getSecret(
   throw new Error(`Secret "${name}" is not configured for this Worker.`);
 }
 
-export function getAppleDeveloperToken() {
-  return getSecret("APPLE_DEVELOPER_TOKEN", { optional: true });
-}
-
 export async function getYoutubeOAuthClientId() {
   return (
     process.env.YOUTUBE_OAUTH_CLIENT_ID ??
