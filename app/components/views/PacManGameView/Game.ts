@@ -319,21 +319,42 @@ class Game {
 
   private turnClockwise(step: 1 | -1): void {
     const now = performance.now();
-    // Prevent a fast wheel flick from double-turning 180°
-    if (now - this.lastWheelTurnAt < 130) return;
+    // Prevent a fast wheel flick from double-turning
+    if (now - this.lastWheelTurnAt < 160) return;
     this.lastWheelTurnAt = now;
 
     const idx = CW_ORDER.indexOf(this.pacDir);
-    for (let offset = 1; offset <= 3; offset++) {
-      const candidate = CW_ORDER[(idx + step * offset + 8) % 4];
-      const dv = DIR_VEC[candidate];
-      if (!this.isWall(this.pacCol + dv.dx, this.pacRow + dv.dy, false)) {
-        this.setDirection(candidate);
-        return;
-      }
+    const preferred = CW_ORDER[(idx + step + 4) % 4];
+    const alternate = CW_ORDER[(idx - step + 4) % 4];
+    const aheadCol = this.wrapCol(this.pacCol + DIR_VEC[this.pacDir].dx);
+    const aheadRow = this.pacRow + DIR_VEC[this.pacDir].dy;
+
+    const isOpenNowOrAhead = (dir: Dir) => {
+      const dv = DIR_VEC[dir];
+      const openNow = !this.isWall(this.pacCol + dv.dx, this.pacRow + dv.dy, false);
+      const openAhead =
+        !this.isWall(aheadCol, aheadRow, false) &&
+        !this.isWall(aheadCol + dv.dx, aheadRow + dv.dy, false);
+      return openNow || openAhead;
+    };
+
+    if (isOpenNowOrAhead(preferred)) {
+      this.setDirection(preferred);
+      return;
     }
-    const fallback = CW_ORDER[(idx + step + 4) % 4];
-    this.setDirection(fallback);
+    if (isOpenNowOrAhead(alternate)) {
+      this.setDirection(alternate);
+      return;
+    }
+
+    // If stopped at a wall, allow reversing out
+    if (!this.pacMoving) {
+      this.setDirection(OPPOSITE_DIR[this.pacDir]);
+      return;
+    }
+
+    // Buffer the preferred 90-degree turn for the upcoming intersection
+    this.setDirection(preferred);
   }
 
   private handleForwardScroll = () => {
@@ -553,7 +574,7 @@ class Game {
     }
 
     // Move Pac-Man smoothly in tile units
-    const pacSpeed = 5.6 + Math.min(1.6, (this.level - 1) * 0.25);
+    const pacSpeed = 5.1 + Math.min(1.5, (this.level - 1) * 0.22);
     this.movePacMan(pacSpeed * dt);
 
     // Eat pellets on current tile
@@ -602,7 +623,7 @@ class Game {
     const pacPosY = this.pacRow + (this.pacNextRow - this.pacRow) * this.pacT;
 
     // Move ghosts
-    const baseGhostSpeed = 4.05 + Math.min(1.6, (this.level - 1) * 0.22);
+    const baseGhostSpeed = 3.85 + Math.min(1.5, (this.level - 1) * 0.22);
     for (const ghost of this.ghosts) {
       const gSpeed = ghost.eaten
         ? 9.0
