@@ -1,6 +1,6 @@
 {
   "name": "mepod-classic",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "private": true,
   "packageManager": "pnpm@10.30.3",
   "scripts": {
@@ -15,16 +15,13 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.4",
-    "he": "^1.2.0",
     "ios-haptics": "^0.1.4",
     "motion": "^12.38.0",
     "next": "^16.3.0",
-    "query-string": "^9.3.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "styled-components": "^6.4.1",
     "use-debounce": "^10.1.1",
-    "uuid": "^14.0.0",
     "youtubei.js": "^18.3.0"
   },
   "devDependencies": {
@@ -32,7 +29,6 @@
     "@opennextjs/cloudflare": "^1.20.2",
     "@serwist/cli": "^9.5.12",
     "@serwist/next": "^9.5.12",
-    "@types/he": "^1.2.3",
     "@types/node": "^20.19.39",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

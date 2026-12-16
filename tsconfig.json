@@ -19,7 +19,6 @@
     "incremental": true,
     "types": [
       "node",
-      "he",
       "react",
       "react-dom",
       "styled-components"
