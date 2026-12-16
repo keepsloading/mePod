@@ -3,7 +3,15 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 export const APP_URL = "";
 export const API_URL = `${APP_URL}/api`;
 
-export const SPOTIFY_TOKENS_COOKIE_NAME = "ipod-spotify-tokens";
+export const getRootAppUrl = () => {
+  const isDev = process.env.NODE_ENV === "development";
+  const protocol = isDev ? "http" : "https";
+  const rootUrl = isDev
+    ? "127.0.0.1:3000"
+    : process.env.SITE_URL || "play.mepod.workers.dev";
+  return `${protocol}://${rootUrl}`;
+};
+
 export const DEFAULT_ARTWORK_URL = `${APP_URL}/default_album_artwork.png`;
 
 /**
@@ -38,14 +46,6 @@ async function getSecret(
 
   if (options?.optional) return undefined;
   throw new Error(`Secret "${name}" is not configured for this Worker.`);
-}
-
-export function getSpotifyClientId() {
-  return getSecret("SPOTIFY_CLIENT_ID");
-}
-
-export function getSpotifyClientSecret() {
-  return getSecret("SPOTIFY_CLIENT_SECRET");
 }
 
 export function getAppleDeveloperToken() {

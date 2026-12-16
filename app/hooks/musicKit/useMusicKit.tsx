@@ -20,8 +20,7 @@ export type MusicKitHook = MusicKitState & {
 };
 
 export const useMusicKit = (): MusicKitHook => {
-  const { setIsAppleAuthorized, isSpotifyAuthorized, setService } =
-    useSettings();
+  const { setIsAppleAuthorized, setService } = useSettings();
   const context = useContext(MusicKitContext);
   const { showPopup } = useViewContext();
 
@@ -70,10 +69,8 @@ export const useMusicKit = (): MusicKitHook => {
     const music = window.MusicKit?.getInstance();
     music?.unauthorize();
     setIsAppleAuthorized(false);
-
-    // Change to Spotify if available.
-    setService(isSpotifyAuthorized ? "spotify" : undefined);
-  }, [isSpotifyAuthorized, setIsAppleAuthorized, setService]);
+    setService(undefined);
+  }, [setIsAppleAuthorized, setService]);
 
   return {
     isConfigured,

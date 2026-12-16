@@ -8,10 +8,10 @@ import {
 import { ColorScheme } from "@/utils/colorScheme";
 import { playFlipSound } from "@/utils/clickSound";
 import { triggerFlipHaptics } from "@/hooks/useHapticFeedback";
-import { SELECTED_SERVICE_KEY } from "@/utils/service";
+import { SELECTED_SERVICE_KEY, supportedServices } from "@/utils/service";
 import { DeviceThemeName } from "@/utils/themes";
 
-type StreamingService = "apple" | "spotify" | "youtube";
+type StreamingService = "apple" | "youtube";
 export type ShuffleMode = "off" | "songs" | "albums";
 export type RepeatMode = "off" | "one" | "all";
 export type DeviceSide = "front" | "back";
@@ -28,7 +28,6 @@ export const DEFAULT_DEVICE_NAME = "mePod";
 
 export interface SettingsState {
   service?: StreamingService;
-  isSpotifyAuthorized: boolean;
   isAppleAuthorized: boolean;
   isYoutubeAuthorized: boolean;
   isOffline: boolean;
@@ -54,7 +53,6 @@ export const SettingsContext = createContext<SettingsContextType>([
 
 export type SettingsHook = SettingsState & {
   isAuthorized: boolean;
-  setIsSpotifyAuthorized: (val: boolean) => void;
   setIsAppleAuthorized: (val: boolean) => void;
   setIsYoutubeAuthorized: (val: boolean) => void;
   setService: (service?: StreamingService) => void;
@@ -70,15 +68,6 @@ export type SettingsHook = SettingsState & {
 
 export const useSettings = (): SettingsHook => {
   const [state, setState] = useContext(SettingsContext);
-
-  const setIsSpotifyAuthorized = useCallback(
-    (val: boolean) =>
-      setState((prevState) => ({
-        ...prevState,
-        isSpotifyAuthorized: val,
-      })),
-    [setState]
-  );
 
   const setIsAppleAuthorized = useCallback(
     (val: boolean) =>
@@ -214,11 +203,7 @@ export const useSettings = (): SettingsHook => {
 
   return {
     ...state,
-    isAuthorized:
-      state.isAppleAuthorized ||
-      state.isSpotifyAuthorized ||
-      state.isYoutubeAuthorized,
-    setIsSpotifyAuthorized,
+    isAuthorized: state.isAppleAuthorized || state.isYoutubeAuthorized,
     setIsAppleAuthorized,
     setIsYoutubeAuthorized,
     setService,
@@ -240,7 +225,6 @@ interface Props {
 export const SettingsProvider = ({ children }: Props) => {
   const [settingsState, setSettingsState] = useState<SettingsState>({
     isAppleAuthorized: false,
-    isSpotifyAuthorized: false,
     isYoutubeAuthorized: false,
     isOffline: false,
     service: undefined,
@@ -255,12 +239,19 @@ export const SettingsProvider = ({ children }: Props) => {
   });
 
   const handleMount = useCallback(() => {
+    const rawService = localStorage.getItem(SELECTED_SERVICE_KEY);
+    const validService =
+      rawService && rawService in supportedServices
+        ? (rawService as StreamingService)
+        : undefined;
+    if (rawService && !validService) {
+      localStorage.removeItem(SELECTED_SERVICE_KEY);
+    }
+
     setSettingsState((prevState) => ({
       ...prevState,
       isOffline: !navigator.onLine,
-      service:
-        (localStorage.getItem(SELECTED_SERVICE_KEY) as StreamingService) ??
-        undefined,
+      service: validService,
       colorScheme:
         (localStorage.getItem(COLOR_SCHEME_KEY) as ColorScheme) ?? "default",
       deviceTheme:

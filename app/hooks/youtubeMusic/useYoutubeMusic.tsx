@@ -59,7 +59,6 @@ export const YouTubeMusicProvider = ({
   const {
     isYoutubeAuthorized,
     isAppleAuthorized,
-    isSpotifyAuthorized,
     setIsYoutubeAuthorized,
     setService,
   } = useSettings();
@@ -139,20 +138,13 @@ export const YouTubeMusicProvider = ({
     setIsYoutubeAuthorized(false);
     if (isAppleAuthorized) {
       setService("apple");
-    } else if (isSpotifyAuthorized) {
-      setService("spotify");
     } else {
       setService(undefined);
     }
     if (!response.ok) {
       throw new Error(await readError(response));
     }
-  }, [
-    isAppleAuthorized,
-    isSpotifyAuthorized,
-    setIsYoutubeAuthorized,
-    setService,
-  ]);
+  }, [isAppleAuthorized, setIsYoutubeAuthorized, setService]);
 
   useEffect(() => {
     let active = true;

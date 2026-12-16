@@ -1,4 +1,4 @@
-import { getRootAppUrl } from "@/api/spotify/utils";
+import { getRootAppUrl } from "@/utils/constants/api";
 import StyledComponentsRegistry from "@/lib/registry";
 import { SerwistProvider } from "@/lib/serwist-provider";
 import { Metadata, Viewport } from "next";

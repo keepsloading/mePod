@@ -2,7 +2,6 @@ export const SELECTED_SERVICE_KEY = "ipodJsSelectedService";
 
 export const supportedServices = {
   apple: "apple",
-  spotify: "spotify",
   youtube: "youtube",
 };
 
@@ -42,8 +41,6 @@ export const getServiceDisplayName = (
   switch (service) {
     case "apple":
       return "Apple Music";
-    case "spotify":
-      return "Spotify";
     case "youtube":
       return "YouTube Music";
     default:

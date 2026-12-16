@@ -15,7 +15,6 @@ export const MusicKitProvider = ({
   const [isConfigured, setIsConfigured] = useState(false);
   const [hasError, setHasError] = useState(false);
   const {
-    isSpotifyAuthorized,
     setIsAppleAuthorized,
     setService: setStreamingService,
   } = useSettings();
@@ -79,7 +78,7 @@ export const MusicKitProvider = ({
       setIsAppleAuthorized(true);
     } else {
       setIsAppleAuthorized(false);
-      setStreamingService(isSpotifyAuthorized ? "spotify" : undefined);
+      setStreamingService(undefined);
     }
   });
 
