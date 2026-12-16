@@ -24,7 +24,7 @@ mePod is a web music player built around the feel of an iPod click wheel. You ca
 
 - **Themes, back case, and games:** 6th-gen Classic, Mnelia, and 5th-gen U2 Edition themes, a flippable 3D chrome back case (with flip sound & haptics), customizable device name, plus Brick, Solitaire, and Pac-Man with synthesized Web Audio sound effects.
 - **Native controls:** Hardware media keys, Android and desktop Media Session controls, mouse scroll-wheel support, click-wheel sounds, haptic feedback, and an online/offline battery indicator.
-- **Installable:** Works as a fullscreen web app (PWA) or in a Brave Trusted Web Activity (`android-twa`).
+- **Installable:** Works as a fullscreen web app (PWA) in any modern browser, or as an Android Trusted Web Activity (`android-twa`).
 
 ## Built with
 
