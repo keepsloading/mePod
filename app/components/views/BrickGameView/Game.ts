@@ -236,8 +236,8 @@ class Game {
       }
       return;
     }
-    const skip = getSkipCount(event);
-    this.movePaddle(skip * 13);
+    const skip = Math.min(getSkipCount(event), 3);
+    this.movePaddle(skip * 18);
   };
 
   private handleBackwardScroll = (event: Event) => {
@@ -247,8 +247,16 @@ class Game {
       }
       return;
     }
-    const skip = getSkipCount(event);
-    this.movePaddle(-skip * 13);
+    const skip = Math.min(getSkipCount(event), 3);
+    this.movePaddle(-skip * 18);
+  };
+
+  private handleBackButton = () => {
+    this.movePaddle(-28);
+  };
+
+  private handleForwardButton = () => {
+    this.movePaddle(28);
   };
 
   private handleCenterClick = () => {
@@ -368,6 +376,8 @@ class Game {
   private attachEvents(): void {
     window.addEventListener("forwardscroll", this.handleForwardScroll);
     window.addEventListener("backwardscroll", this.handleBackwardScroll);
+    window.addEventListener("backwardclick", this.handleBackButton);
+    window.addEventListener("forwardclick", this.handleForwardButton);
     window.addEventListener("centerclick", this.handleCenterClick);
     window.addEventListener("menuclick", this.handleMenuClick);
     window.addEventListener("keydown", this.handleKeyDown);
@@ -380,6 +390,8 @@ class Game {
   private detachEvents(): void {
     window.removeEventListener("forwardscroll", this.handleForwardScroll);
     window.removeEventListener("backwardscroll", this.handleBackwardScroll);
+    window.removeEventListener("backwardclick", this.handleBackButton);
+    window.removeEventListener("forwardclick", this.handleForwardButton);
     window.removeEventListener("centerclick", this.handleCenterClick);
     window.removeEventListener("menuclick", this.handleMenuClick);
     window.removeEventListener("keydown", this.handleKeyDown);
@@ -414,7 +426,12 @@ class Game {
 
     // Smooth rotary-dial interpolation toward paddleTargetX
     const prevPaddleX = this.paddleX;
-    this.paddleX += (this.paddleTargetX - this.paddleX) * Math.min(1, dt * 22);
+    const diff = this.paddleTargetX - this.paddleX;
+    if (Math.abs(diff) < 0.5) {
+      this.paddleX = this.paddleTargetX;
+    } else {
+      this.paddleX += diff * Math.min(1, dt * 34);
+    }
     this.paddleVelX = this.paddleX - prevPaddleX;
     if (this.phase === "waiting") {
       this.ballX = this.paddleX + this.paddleWidth / 2;

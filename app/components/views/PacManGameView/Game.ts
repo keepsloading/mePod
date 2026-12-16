@@ -305,14 +305,18 @@ class Game {
       this.startPlay();
     }
     // Instant 180° reversal mid-tile (authentic arcade Pac-Man feel)
-    if (this.pacMoving && dir === OPPOSITE_DIR[this.pacDir]) {
+    if (
+      this.pacMoving &&
+      dir === OPPOSITE_DIR[this.pacDir] &&
+      (this.pacCol !== this.pacNextCol || this.pacRow !== this.pacNextRow)
+    ) {
       const oldCol = this.pacCol;
       const oldRow = this.pacRow;
       this.pacCol = this.pacNextCol;
       this.pacRow = this.pacNextRow;
       this.pacNextCol = oldCol;
       this.pacNextRow = oldRow;
-      this.pacT = Math.max(0, 1 - this.pacT);
+      this.pacT = Math.max(0, Math.min(0.999, 1 - this.pacT));
       this.pacDir = dir;
     }
   }
@@ -326,6 +330,19 @@ class Game {
     const idx = CW_ORDER.indexOf(this.pacDir);
     const preferred = CW_ORDER[(idx + step + 4) % 4];
     const alternate = CW_ORDER[(idx - step + 4) % 4];
+
+    // If stopped at a wall, only pick a direction that is open right now
+    if (!this.pacMoving) {
+      for (const candidate of [preferred, alternate, OPPOSITE_DIR[this.pacDir]]) {
+        const dv = DIR_VEC[candidate];
+        if (!this.isWall(this.pacCol + dv.dx, this.pacRow + dv.dy, false)) {
+          this.setDirection(candidate);
+          return;
+        }
+      }
+      return;
+    }
+
     const aheadCol = this.wrapCol(this.pacCol + DIR_VEC[this.pacDir].dx);
     const aheadRow = this.pacRow + DIR_VEC[this.pacDir].dy;
 
@@ -344,12 +361,6 @@ class Game {
     }
     if (isOpenNowOrAhead(alternate)) {
       this.setDirection(alternate);
-      return;
-    }
-
-    // If stopped at a wall, allow reversing out
-    if (!this.pacMoving) {
-      this.setDirection(OPPOSITE_DIR[this.pacDir]);
       return;
     }
 
@@ -769,7 +780,21 @@ class Game {
             );
             return distA - distB;
           });
-          ghost.dir = candidates[0];
+          // Add controlled per-ghost unpredictability at intersections so ghosts split & flank
+          const detourChance =
+            ghost.eaten
+              ? 0
+              : ghost.name === "Blinky"
+                ? 0.18
+                : ghost.name === "Clyde"
+                  ? 0.42
+                  : 0.28;
+          if (candidates.length > 1 && Math.random() < detourChance) {
+            ghost.dir =
+              candidates[1 + Math.floor(Math.random() * (candidates.length - 1))];
+          } else {
+            ghost.dir = candidates[0];
+          }
         }
       } else {
         const rev = OPPOSITE_DIR[ghost.dir];
