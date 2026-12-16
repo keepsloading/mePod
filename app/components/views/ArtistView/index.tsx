@@ -9,7 +9,7 @@ import { useFetchArtistAlbums } from "@/hooks/utils/useDataFetcher";
 
 interface Props {
   id: string;
-  /** Get artist from the user's library if true (otherwise search Apple Music). */
+  /** Get artist from the user's library if true (otherwise search YouTube Music). */
   inLibrary?: boolean;
 }
 
@@ -30,7 +30,6 @@ const ArtistViewComponent = ({ id, inLibrary = false }: Props) => {
           imageUrl: Utils.getArtwork(100, album.artwork?.url),
           viewId: "album",
           props: { id: album.id ?? "", inLibrary },
-          longPressOptions: Utils.getMediaOptions("album", album.id),
         })
       ) ?? [],
     [albums, inLibrary]

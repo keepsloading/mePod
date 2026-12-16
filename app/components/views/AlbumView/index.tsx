@@ -9,7 +9,7 @@ import { useMediaOptions } from "@/hooks/utils/useMediaOptions";
 
 interface Props {
   id: string;
-  /** Get album from the user's library if true (otherwise search Apple Music). */
+  /** Get album from the user's library if true (otherwise search YouTube Music). */
   inLibrary?: boolean;
 }
 

@@ -150,13 +150,6 @@ const Ipod = () => {
   const flipTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      // Clear any legacy Spotify session cookie left from earlier versions.
-      document.cookie = "ipod-spotify-tokens=; path=/; max-age=0";
-    }
-  }, []);
-
-  useEffect(() => {
     if (!mouseControlEnabled) return;
 
     const disableMouseControl = (event: KeyboardEvent) => {

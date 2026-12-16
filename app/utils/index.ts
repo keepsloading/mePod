@@ -1,4 +1,3 @@
-import { SelectableListOption } from "@/components/SelectableList";
 import { DEFAULT_ARTWORK_URL } from "@/utils/constants/api";
 
 /** Accepts a url with '{w}' and '{h}' or Google/YouTube '=w...-h...' sizing and upgrades it to the requested resolution. */
@@ -19,43 +18,6 @@ export const getArtwork = (size: number | string, url?: string) => {
       .replace(/=s\d+(?=[-?&#]|$)/g, `=s${ytSize}`);
   }
   return resolved;
-};
-
-export const setDocumentSongTitle = (song?: AppleMusicApi.Song) => {
-  document.title = song
-    ? `${song.attributes?.name ?? "Music"} – mePod`
-    : "mePod";
-};
-
-/** Returns a list of playback options to display in a popup for an album, song, or playlist. */
-export const getMediaOptions = (
-  type: "album" | "song" | "playlist",
-  id: string
-): SelectableListOption[] | undefined => {
-  const music =
-    typeof window !== "undefined" ? window.MusicKit?.getInstance() : undefined;
-  if (!music) {
-    return undefined;
-  }
-
-  return [
-    {
-      type: "action",
-      label: "Play Next",
-      onSelect: () =>
-        music.playNext({
-          [type]: id,
-        }),
-    },
-    {
-      type: "action",
-      label: "Play Later",
-      onSelect: () =>
-        music.playLater({
-          [type]: id,
-        }),
-    },
-  ];
 };
 
 export const formatPlaybackTime = (seconds: number) => {

@@ -11,7 +11,7 @@ import { triggerFlipHaptics } from "@/hooks/useHapticFeedback";
 import { SELECTED_SERVICE_KEY, supportedServices } from "@/utils/service";
 import { DeviceThemeName } from "@/utils/themes";
 
-type StreamingService = "apple" | "youtube";
+type StreamingService = "youtube";
 export type ShuffleMode = "off" | "songs" | "albums";
 export type RepeatMode = "off" | "one" | "all";
 export type DeviceSide = "front" | "back";
@@ -28,7 +28,6 @@ export const DEFAULT_DEVICE_NAME = "mePod";
 
 export interface SettingsState {
   service?: StreamingService;
-  isAppleAuthorized: boolean;
   isYoutubeAuthorized: boolean;
   isOffline: boolean;
   colorScheme: ColorScheme;
@@ -53,7 +52,6 @@ export const SettingsContext = createContext<SettingsContextType>([
 
 export type SettingsHook = SettingsState & {
   isAuthorized: boolean;
-  setIsAppleAuthorized: (val: boolean) => void;
   setIsYoutubeAuthorized: (val: boolean) => void;
   setService: (service?: StreamingService) => void;
   setColorScheme: (colorScheme?: ColorScheme) => void;
@@ -68,15 +66,6 @@ export type SettingsHook = SettingsState & {
 
 export const useSettings = (): SettingsHook => {
   const [state, setState] = useContext(SettingsContext);
-
-  const setIsAppleAuthorized = useCallback(
-    (val: boolean) =>
-      setState((prevState) => ({
-        ...prevState,
-        isAppleAuthorized: val,
-      })),
-    [setState]
-  );
 
   const setIsYoutubeAuthorized = useCallback(
     (val: boolean) =>
@@ -125,16 +114,7 @@ export const useSettings = (): SettingsHook => {
 
         localStorage.setItem(COLOR_SCHEME_KEY, `${updatedColorScheme}`);
 
-        const setDeviceName = useCallback(
-    (name: string) => {
-      const normalized = name.trim() || DEFAULT_DEVICE_NAME;
-      setState((prevState) => ({ ...prevState, deviceName: normalized }));
-      localStorage.setItem(DEVICE_NAME_KEY, normalized);
-    },
-    [setState]
-  );
-
-  return {
+        return {
           ...prevState,
           colorScheme: updatedColorScheme,
         };
@@ -203,8 +183,7 @@ export const useSettings = (): SettingsHook => {
 
   return {
     ...state,
-    isAuthorized: state.isAppleAuthorized || state.isYoutubeAuthorized,
-    setIsAppleAuthorized,
+    isAuthorized: state.isYoutubeAuthorized,
     setIsYoutubeAuthorized,
     setService,
     setColorScheme,
@@ -224,7 +203,6 @@ interface Props {
 
 export const SettingsProvider = ({ children }: Props) => {
   const [settingsState, setSettingsState] = useState<SettingsState>({
-    isAppleAuthorized: false,
     isYoutubeAuthorized: false,
     isOffline: false,
     service: undefined,

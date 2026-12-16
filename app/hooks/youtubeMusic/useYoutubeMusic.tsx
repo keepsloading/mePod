@@ -58,7 +58,6 @@ export const YouTubeMusicProvider = ({
 }) => {
   const {
     isYoutubeAuthorized,
-    isAppleAuthorized,
     setIsYoutubeAuthorized,
     setService,
   } = useSettings();
@@ -136,15 +135,11 @@ export const YouTubeMusicProvider = ({
       credentials: "same-origin",
     });
     setIsYoutubeAuthorized(false);
-    if (isAppleAuthorized) {
-      setService("apple");
-    } else {
-      setService(undefined);
-    }
+    setService(undefined);
     if (!response.ok) {
       throw new Error(await readError(response));
     }
-  }, [isAppleAuthorized, setIsYoutubeAuthorized, setService]);
+  }, [setIsYoutubeAuthorized, setService]);
 
   useEffect(() => {
     let active = true;
