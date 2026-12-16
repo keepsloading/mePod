@@ -143,6 +143,11 @@ class Game {
     this.detachEvents();
   }
 
+  public resize(width: number, height: number): void {
+    this.scaleX = width / BASE.WIDTH;
+    this.scaleY = height / BASE.HEIGHT;
+  }
+
   private resetGame(): void {
     this.score = 0;
     this.lives = 3;

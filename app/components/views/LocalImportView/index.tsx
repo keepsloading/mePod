@@ -129,6 +129,8 @@ const LocalImportViewComponent = () => {
     <>
       <input
         ref={fileInputRef}
+        id="local-audio-files"
+        name="local-audio-files"
         type="file"
         accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm"
         multiple
@@ -137,6 +139,8 @@ const LocalImportViewComponent = () => {
       />
       <input
         ref={playlistFilesInputRef}
+        id="local-playlist-files"
+        name="local-playlist-files"
         type="file"
         accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.webm"
         multiple
@@ -145,6 +149,8 @@ const LocalImportViewComponent = () => {
       />
       <input
         ref={folderInputRef}
+        id="local-playlist-folder"
+        name="local-playlist-folder"
         type="file"
         multiple
         {...({

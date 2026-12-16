@@ -296,6 +296,8 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
         <NativeInputRow onSubmit={handleNativeSubmit}>
           <NativeInput
             ref={inputRef}
+            id={`ipod-keyboard-input-${viewOptions.id}-${index}`}
+            name={`ipod-keyboard-input-${viewOptions.id}`}
             type="search"
             value={text}
             onChange={handleNativeChange}

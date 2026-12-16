@@ -28,34 +28,42 @@ const PacManGameComponent = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const dimensionsRef = useRef(dimensions);
+  dimensionsRef.current = dimensions;
+  const hasDimensions = dimensions.width > 0 && dimensions.height > 0;
 
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
 
   useEffect(() => {
     if (!containerRef.current) return;
-    setDimensions({
-      width: containerRef.current.clientWidth,
-      height: containerRef.current.clientHeight,
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const width = Math.floor(entry.contentRect.width);
+      const height = Math.floor(entry.contentRect.height);
+      setDimensions((prev) =>
+        prev.width === width && prev.height === height ? prev : { width, height }
+      );
     });
+
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (
-      dimensions.width === 0 ||
-      dimensions.height === 0 ||
-      !canvasRef.current
-    ) {
+    const { width, height } = dimensionsRef.current;
+    if (!hasDimensions || width === 0 || height === 0 || !canvasRef.current) {
       return;
     }
+    if (gameRef.current) return;
 
     const context = canvasRef.current.getContext("2d");
     if (!context) return;
 
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const game = new Game(dimensions.width, dimensions.height, () =>
-      hideViewRef.current()
-    );
+    const game = new Game(width, height, () => hideViewRef.current());
     game.init();
     gameRef.current = game;
 
@@ -63,6 +71,17 @@ const PacManGameComponent = () => {
       game.cleanup();
       gameRef.current = null;
     };
+  }, [hasDimensions, dpr]);
+
+  useEffect(() => {
+    if (!gameRef.current || !canvasRef.current) return;
+    if (dimensions.width === 0 || dimensions.height === 0) return;
+
+    const ctx = canvasRef.current.getContext("2d");
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gameRef.current.resize(dimensions.width, dimensions.height);
   }, [dimensions, dpr]);
 
   return (
