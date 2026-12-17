@@ -89,6 +89,7 @@ export type SelectableListOption = SharedOptionProps &
 
 const Container = styled.div`
   width: 100%;
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;

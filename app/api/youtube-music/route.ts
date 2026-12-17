@@ -436,7 +436,13 @@ const getTvLibraryFallback = async (innertube: Innertube) => {
     innertube.getLibrary().catch(() => undefined),
   ]);
   return {
-    songs: extractTvSongs(library?.liked_videos?.contents ?? []),
+    songs: extractTvSongs(library?.liked_videos?.contents ?? []).filter(
+      (song) =>
+        !isLikelyYoutubeShort({
+          title: song.name,
+          durationSeconds: song.duration,
+        })
+    ),
     playlists: extractTvPlaylists([
       ...(feed?.playlists ?? []),
       ...(library?.playlists ?? []),
@@ -731,9 +737,45 @@ const fetchDataApiPlaylist = async (
   };
 };
 
+const isLikelyYoutubeShort = ({
+  title = "",
+  description = "",
+  durationSeconds = 0,
+  categoryId,
+}: {
+  title?: string;
+  description?: string;
+  durationSeconds?: number;
+  categoryId?: string;
+}): boolean => {
+  if (/(^|\s)#shorts?\b/i.test(`${title} ${description}`)) {
+    return true;
+  }
+  if (
+    categoryId &&
+    categoryId !== "10" &&
+    durationSeconds > 0 &&
+    durationSeconds <= 65
+  ) {
+    return true;
+  }
+  return false;
+};
+
 const fetchDataApiLikedSongs = async (
   accessToken: string
 ): Promise<MediaApi.Song[]> => {
+  // Prefer YouTube Music's official "Liked Music" playlist (LM) so non-music
+  // YouTube videos and YouTube Shorts are excluded automatically.
+  const likedMusicPlaylist = await fetchDataApiPlaylist(accessToken, "LM").catch(
+    () => undefined
+  );
+  if (likedMusicPlaylist && likedMusicPlaylist.songs.length > 0) {
+    return likedMusicPlaylist.songs.filter(
+      (song) => !isLikelyYoutubeShort({ title: song.name, durationSeconds: song.duration })
+    );
+  }
+
   const songs: MediaApi.Song[] = [];
   let pageToken: string | undefined;
   do {
@@ -756,6 +798,8 @@ const fetchDataApiLikedSongs = async (
         id?: string;
         snippet?: {
           title?: string;
+          description?: string;
+          categoryId?: string;
           channelTitle?: string;
           thumbnails?: Record<string, { url?: string }>;
         };
@@ -764,6 +808,17 @@ const fetchDataApiLikedSongs = async (
     };
     for (const item of result.items ?? []) {
       if (!item.id) continue;
+      const duration = parseIsoDurationSeconds(item.contentDetails?.duration);
+      if (
+        isLikelyYoutubeShort({
+          title: item.snippet?.title,
+          description: item.snippet?.description,
+          durationSeconds: duration,
+          categoryId: item.snippet?.categoryId,
+        })
+      ) {
+        continue;
+      }
       const thumbs = item.snippet?.thumbnails;
       const artworkUrl =
         thumbs?.high?.url ?? thumbs?.medium?.url ?? thumbs?.default?.url;
@@ -771,7 +826,7 @@ const fetchDataApiLikedSongs = async (
         id: item.id,
         name: item.snippet?.title ?? "Unknown track",
         artistName: item.snippet?.channelTitle,
-        duration: parseIsoDurationSeconds(item.contentDetails?.duration),
+        duration,
         trackNumber: 0,
         url: `https://www.youtube.com/watch?v=${encodeURIComponent(item.id)}`,
         artwork: artworkUrl ? { url: artworkUrl } : undefined,

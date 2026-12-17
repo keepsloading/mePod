@@ -1,9 +1,9 @@
+import { memo, useMemo } from "react";
 import styled, { css } from "styled-components";
 import { Unit } from "@/utils/constants";
 
 import { SelectableListOption } from ".";
-import { useAudioPlayer } from "@/hooks";
-import { useMemo } from "react";
+import { useAudioPlaybackStatus } from "@/hooks";
 import * as Utils from "@/utils";
 import { DEFAULT_ARTWORK_URL } from "@/utils/constants/api";
 import arrowRight from "@public/arrow_right.svg";
@@ -71,11 +71,12 @@ interface Props {
 }
 
 const SelectableListItem = ({ option, isActive }: Props) => {
-  const { nowPlayingItem, playbackInfo } = useAudioPlayer();
+  const { nowPlayingItemId, isPlaying: isPlayerPlaying } =
+    useAudioPlaybackStatus();
 
   // Check if this specific song is currently playing
   const isPlayingSong = useMemo(() => {
-    if (option.type !== "song" || !nowPlayingItem) {
+    if (option.type !== "song" || !nowPlayingItemId) {
       return false;
     }
 
@@ -84,11 +85,10 @@ const SelectableListItem = ({ option, isActive }: Props) => {
       option.queueOptions.startPosition
     );
 
-    return songId === nowPlayingItem.id;
-  }, [option, nowPlayingItem]);
+    return songId === nowPlayingItemId;
+  }, [option, nowPlayingItemId]);
 
-  const isPlaying =
-    isPlayingSong && playbackInfo.isPlaying && !playbackInfo.isPaused;
+  const isPlaying = isPlayingSong && isPlayerPlaying;
 
   return (
     <Container $isActive={isActive}>
@@ -118,4 +118,4 @@ const SelectableListItem = ({ option, isActive }: Props) => {
   );
 };
 
-export default SelectableListItem;
+export default memo(SelectableListItem);

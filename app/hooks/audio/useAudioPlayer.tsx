@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -64,6 +65,19 @@ interface AudioPlayerState {
 export const AudioPlayerContext = createContext<AudioPlayerState>(
   {} as AudioPlayerState
 );
+
+interface AudioPlaybackStatus {
+  nowPlayingItemId?: string;
+  isPlaying: boolean;
+}
+
+const AudioPlaybackStatusContext = createContext<AudioPlaybackStatus>({
+  nowPlayingItemId: undefined,
+  isPlaying: false,
+});
+
+export const useAudioPlaybackStatus = (): AudioPlaybackStatus =>
+  useContext(AudioPlaybackStatusContext);
 
 type AudioPlayerHook = AudioPlayerState;
 
@@ -904,6 +918,14 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     handleChangeVolume(savedVolume);
   }, [handleChangeVolume]);
 
+  const playbackStatus = useMemo<AudioPlaybackStatus>(
+    () => ({
+      nowPlayingItemId: nowPlayingItem?.id,
+      isPlaying: playbackInfo.isPlaying && !playbackInfo.isPaused,
+    }),
+    [nowPlayingItem?.id, playbackInfo.isPaused, playbackInfo.isPlaying]
+  );
+
   return (
     <AudioPlayerContext.Provider
       value={{
@@ -933,7 +955,8 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         reset,
       }}
     >
-      {children}
+      <AudioPlaybackStatusContext.Provider value={playbackStatus}>
+        {children}
       <audio
         ref={localAudioRef}
         preload="auto"
@@ -1041,6 +1064,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
           }}
         />
       )}
+      </AudioPlaybackStatusContext.Provider>
     </AudioPlayerContext.Provider>
   );
 };
