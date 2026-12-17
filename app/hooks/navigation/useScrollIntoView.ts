@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useTimeout } from "@/hooks";
 
 interface UseScrollIntoViewOptions {
   activeIndex: number;
@@ -45,7 +44,14 @@ const useScrollIntoView = ({
   const scrollContainerRef = useRef<HTMLElement | null>(null);
   const [isMounted, setIsMounted] = useState(mountDelay === 0);
 
-  useTimeout(() => setIsMounted(true), mountDelay || 0);
+  useEffect(() => {
+    if (!mountDelay) {
+      setIsMounted(true);
+      return;
+    }
+    const timerId = window.setTimeout(() => setIsMounted(true), mountDelay);
+    return () => window.clearTimeout(timerId);
+  }, [mountDelay]);
 
   const syncScroll = useCallback(() => {
     const container = containerRef.current;

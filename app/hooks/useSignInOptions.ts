@@ -5,10 +5,10 @@ import { useSettings, useYoutubeMusic } from "@/hooks";
 
 const useSignInOptions = (): SelectableListOption[] | null => {
   const { isAuthorized, isOffline } = useSettings();
-  const { signIn: signInWithYoutube } = useYoutubeMusic();
+  const { isAuthChecked, signIn: signInWithYoutube } = useYoutubeMusic();
 
   return useMemo(() => {
-    if (isAuthorized || isOffline) return null;
+    if (!isAuthChecked || isAuthorized || isOffline) return null;
 
     return [
       {
@@ -17,7 +17,7 @@ const useSignInOptions = (): SelectableListOption[] | null => {
         onSelect: () => void signInWithYoutube(),
       },
     ];
-  }, [isAuthorized, isOffline, signInWithYoutube]);
+  }, [isAuthChecked, isAuthorized, isOffline, signInWithYoutube]);
 };
 
 export default useSignInOptions;

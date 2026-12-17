@@ -104,7 +104,7 @@ const StartupGate = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const minTimer = setTimeout(() => setMinDelayDone(true), 350);
-    const maxTimer = setTimeout(() => setTimedOut(true), 3000);
+    const maxTimer = setTimeout(() => setTimedOut(true), 6500);
 
     const markReady = () => setAssetsReady(true);
     if (document.readyState === "complete") {
