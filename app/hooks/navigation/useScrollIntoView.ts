@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTimeout } from "@/hooks";
 
 interface UseScrollIntoViewOptions {
@@ -42,6 +42,7 @@ const useScrollIntoView = ({
   scrollNextItem = false,
 }: UseScrollIntoViewOptions) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLElement | null>(null);
   const [isMounted, setIsMounted] = useState(mountDelay === 0);
 
   useTimeout(() => setIsMounted(true), mountDelay || 0);
@@ -54,7 +55,16 @@ const useScrollIntoView = ({
     const target = container.children[targetIndex] as HTMLElement | undefined;
     if (!target) return;
 
-    const scrollContainer = findScrollContainer(container);
+    let scrollContainer = scrollContainerRef.current;
+    if (
+      !scrollContainer ||
+      !scrollContainer.isConnected ||
+      scrollContainer.scrollHeight <= scrollContainer.clientHeight + 1
+    ) {
+      scrollContainer = findScrollContainer(container);
+      scrollContainerRef.current = scrollContainer;
+    }
+
     if (scrollContainer.scrollHeight <= scrollContainer.clientHeight + 1) {
       return;
     }
@@ -66,21 +76,29 @@ const useScrollIntoView = ({
         ? containerRect.height / scrollContainer.clientHeight
         : 1;
 
+    let nextScrollTop: number | null = null;
     if (itemRect.top < containerRect.top) {
-      scrollContainer.scrollTop += (itemRect.top - containerRect.top) / scaleY;
+      nextScrollTop =
+        scrollContainer.scrollTop + (itemRect.top - containerRect.top) / scaleY;
     } else if (itemRect.bottom > containerRect.bottom) {
-      scrollContainer.scrollTop +=
+      nextScrollTop =
+        scrollContainer.scrollTop +
         (itemRect.bottom - containerRect.bottom) / scaleY;
+    }
+
+    if (nextScrollTop !== null) {
+      scrollContainer.scrollTop = Math.max(0, nextScrollTop);
     }
   }, [activeIndex, isMounted, itemCount, scrollNextItem]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     syncScroll();
   }, [syncScroll]);
 
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
+        scrollContainerRef.current = null;
         syncScroll();
       }
     };
