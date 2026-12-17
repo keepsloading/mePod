@@ -163,6 +163,9 @@ export const ClickWheel = ({
   const playPauseButtonRef = useRef<HTMLDivElement>(null);
 
   const hasScrolledRef = useRef(false);
+  const pointerMovedRef = useRef(false);
+  const lastPanEndTimeRef = useRef(0);
+  const pointerDownPointRef = useRef({ x: 0, y: 0 });
   const startPointRef = useRef({ x: 0, y: 0 });
   const isTouchRef = useRef(false);
 
@@ -309,14 +312,46 @@ export const ClickWheel = ({
     [triggerClickSound]
   );
 
+  const resetGestureState = useCallback(() => {
+    velocityRef.current = 0;
+    lastScrollTimeRef.current = 0;
+    lastDirectionRef.current = null;
+    lastMouseAngleRef.current = null;
+    pointerMovedRef.current = false;
+    hasScrolledRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    const handleVisibilityOrBlur = () => {
+      if (document.visibilityState === "hidden") {
+        resetGestureState();
+      } else {
+        // Clear any wedged gesture state when returning to the mobile browser.
+        resetGestureState();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityOrBlur);
+    window.addEventListener("blur", resetGestureState);
+    window.addEventListener("focus", resetGestureState);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityOrBlur);
+      window.removeEventListener("blur", resetGestureState);
+      window.removeEventListener("focus", resetGestureState);
+    };
+  }, [resetGestureState]);
+
   const handlePanEnd = useCallback(() => {
     velocityRef.current = 0;
     lastScrollTimeRef.current = 0;
     lastDirectionRef.current = null;
+    if (hasScrolledRef.current || pointerMovedRef.current) {
+      lastPanEndTimeRef.current = performance.now();
+    }
 
     setTimeout(() => {
       hasScrolledRef.current = false;
-    }, 150);
+      pointerMovedRef.current = false;
+    }, 400);
   }, []);
 
   const handlePanStart = useCallback((event: PointerEvent) => {
@@ -327,10 +362,39 @@ export const ClickWheel = ({
     };
   }, []);
 
+  const handlePointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      isTouchRef.current = event.pointerType === "touch";
+      pointerDownPointRef.current = { x: event.clientX, y: event.clientY };
+      pointerMovedRef.current = false;
+    },
+    []
+  );
+
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.buttons === 0 && event.pointerType === "mouse") return;
+      const dx = event.clientX - pointerDownPointRef.current.x;
+      const dy = event.clientY - pointerDownPointRef.current.y;
+      if (dx * dx + dy * dy > 36) {
+        pointerMovedRef.current = true;
+      }
+    },
+    []
+  );
+
+  const isGestureCooldownActive = useCallback(
+    () =>
+      hasScrolledRef.current ||
+      pointerMovedRef.current ||
+      performance.now() - lastPanEndTimeRef.current < 400,
+    []
+  );
+
   const handlePress = useCallback(
     (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      // If the user just scrolled, ignore the click event that might follow
-      if (hasScrolledRef.current) {
+      // Ignore delayed click events after scrolling or dragging on the wheel
+      if (isGestureCooldownActive()) {
         return;
       }
 
@@ -339,7 +403,7 @@ export const ClickWheel = ({
         y: event.clientY,
       });
     },
-    [handleWheelPress]
+    [handleWheelPress, isGestureCooldownActive]
   );
 
   const handleKeyPress = useCallback(
@@ -385,38 +449,41 @@ export const ClickWheel = ({
 
   const handleCenterButtonPress = useCallback(() => {
     // If the user scrolled during a pan gesture, don't trigger a press event
-    if (hasScrolledRef.current) {
+    if (isGestureCooldownActive()) {
       return;
     }
 
     triggerClickSound("press");
     dispatchCenterClickEvent();
-  }, [triggerClickSound]);
+  }, [isGestureCooldownActive, triggerClickSound]);
 
   const handleCenterButtonLongPress = useCallback(() => {
+    if (isGestureCooldownActive()) {
+      return;
+    }
     triggerClickSound("press");
     dispatchCenterLongClickEvent();
-  }, [triggerClickSound]);
+  }, [isGestureCooldownActive, triggerClickSound]);
 
   const handleMenuButtonPress = useCallback(() => {
     // If the user scrolled during a pan gesture, don't trigger a press event
-    if (hasScrolledRef.current) {
+    if (isGestureCooldownActive()) {
       return;
     }
 
     triggerClickSound("press");
     dispatchMenuClickEvent();
-  }, [triggerClickSound]);
+  }, [isGestureCooldownActive, triggerClickSound]);
 
   const handleMenuButtonLongPress = useCallback(() => {
     // If the user scrolled, don't trigger the long press event
-    if (hasScrolledRef.current) {
+    if (isGestureCooldownActive()) {
       return;
     }
 
     triggerClickSound("press");
     dispatchMenuLongPressEvent();
-  }, [triggerClickSound]);
+  }, [isGestureCooldownActive, triggerClickSound]);
 
   useEventListener("keydown", handleKeyPress);
 
@@ -435,6 +502,9 @@ export const ClickWheel = ({
       $deviceTheme={deviceTheme}
       $mouseControlEnabled={mouseControlEnabled}
       onClick={handlePress}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerCancel={handlePanEnd}
       onMouseMove={handleMouseMove}
       onMouseLeave={resetMouseAngle}
       onWheel={handleWheel}

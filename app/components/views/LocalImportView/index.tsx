@@ -1,11 +1,78 @@
 import React, { useMemo, useRef } from "react";
+import styled from "styled-components";
 
+import ProgressBar from "@/components/Controls/ProgressBar";
 import { SelectableListOption } from "@/components/SelectableList";
 import SelectableListView from "@/components/SelectableListView";
 import { SplitScreenPreview } from "@/components/previews";
 import { defineView } from "@/components/views/defineView";
 import { useAudioPlayer, useViewContext } from "@/hooks";
 import { useLocalMusic } from "@/hooks/utils/useLocalMusic";
+
+const ImportProgressOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #111111;
+  text-align: center;
+`;
+
+const ImportHeader = styled.div`
+  height: 20px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+  background: linear-gradient(180deg, #feffff 0%, #b1b6b9 100%);
+  border-bottom: 1px solid #7995a3;
+  flex-shrink: 0;
+`;
+
+const ImportBody = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 20px;
+  min-width: 0;
+`;
+
+const ImportTitle = styled.div`
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+`;
+
+const ImportFileName = styled.div`
+  width: 100%;
+  font-size: 11px;
+  color: #55595e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+const ProgressWrap = styled.div`
+  width: 100%;
+  height: 16px;
+  display: flex;
+  align-items: center;
+`;
+
+const ImportCount = styled.div`
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #4a4e54;
+`;
 
 const LocalImportViewComponent = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -15,6 +82,7 @@ const LocalImportViewComponent = () => {
     localSongs,
     localPlaylists,
     isImporting,
+    importProgress,
     importLocalFiles,
     importLocalPlaylistFiles,
     importLocalFolders,
@@ -161,6 +229,31 @@ const LocalImportViewComponent = () => {
         onChange={handleFolderSelected}
       />
       <SelectableListView viewId="localImport" options={options} />
+      {isImporting && importProgress && (
+        <ImportProgressOverlay aria-live="polite">
+          <ImportHeader>{importProgress.label}</ImportHeader>
+          <ImportBody>
+            <ImportTitle>
+              Importing {importProgress.current} of {importProgress.total}
+            </ImportTitle>
+            <ImportFileName>{importProgress.fileName}</ImportFileName>
+            <ProgressWrap>
+              <ProgressBar
+                percent={Math.round(
+                  (importProgress.current / Math.max(importProgress.total, 1)) *
+                    100
+                )}
+              />
+            </ProgressWrap>
+            <ImportCount>
+              {Math.round(
+                (importProgress.current / Math.max(importProgress.total, 1)) * 100
+              )}
+              %
+            </ImportCount>
+          </ImportBody>
+        </ImportProgressOverlay>
+      )}
     </>
   );
 };

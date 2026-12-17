@@ -99,6 +99,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   const userPausedAtRef = useRef(0);
   const nowPlayingIdRef = useRef<string | undefined>(undefined);
   nowPlayingIdRef.current = nowPlayingItem?.id;
+  const currentTimeRef = useRef(0);
+  currentTimeRef.current = playbackInfo.currentTime;
+  const durationRef = useRef(0);
+  durationRef.current = playbackInfo.duration;
+  const lastMediaPositionSyncRef = useRef(0);
   const isPlayingAdRef = useRef(false);
   const keepAliveAudioRef = useRef<HTMLAudioElement | null>(null);
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -500,6 +505,21 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         timeRemaining: Math.max(state.duration - time, 0),
         percent: state.duration > 0 ? (time / state.duration) * 100 : 0,
       }));
+      if (typeof navigator !== "undefined" && "mediaSession" in navigator) {
+        const ms = navigator.mediaSession;
+        const dur = durationRef.current;
+        if ("setPositionState" in ms && Number.isFinite(dur) && dur > 0) {
+          try {
+            ms.setPositionState({
+              duration: dur,
+              playbackRate: isPlayingRef.current ? 1 : 0,
+              position: Math.min(Math.max(0, time), dur),
+            });
+          } catch {
+            // Ignore browsers with strict position state validation
+          }
+        }
+      }
     },
     [sendYoutubeCommand]
   );
@@ -753,11 +773,13 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         document.visibilityState === "hidden" && isPlayingRef.current;
       if (document.visibilityState === "hidden" && isPlayingRef.current) {
         startKeepAliveAudio();
-        setTimeout(() => {
-          if (isPlayingRef.current) {
-            sendYoutubeCommand("playVideo");
-          }
-        }, 150);
+        if (!nowPlayingIsLocalRef.current) {
+          setTimeout(() => {
+            if (isPlayingRef.current && !nowPlayingIsLocalRef.current) {
+              sendYoutubeCommand("playVideo");
+            }
+          }, 150);
+        }
       }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -772,20 +794,32 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     }
     const ms = navigator.mediaSession;
     if (nowPlayingItem) {
+      const artworkUrl =
+        nowPlayingItem.artwork?.url ||
+        (typeof window !== "undefined"
+          ? `${window.location.origin}/mepod-logo.png`
+          : undefined);
       ms.metadata = new MediaMetadata({
         title: nowPlayingItem.name,
         artist:
           nowPlayingItem.artistName ??
           (isLocalSong(nowPlayingItem) ? "Local File" : "YouTube Music"),
         album: nowPlayingItem.albumName ?? "",
-        artwork: nowPlayingItem.artwork?.url
-          ? [{ src: nowPlayingItem.artwork.url }]
+        artwork: artworkUrl
+          ? [{ src: artworkUrl, sizes: "512x512" }]
           : [],
       });
       ms.playbackState = playbackInfo.isPlaying ? "playing" : "paused";
     } else {
       ms.metadata = null;
       ms.playbackState = "none";
+      if ("setPositionState" in ms) {
+        try {
+          ms.setPositionState();
+        } catch {
+          // Ignore browsers that reject empty setPositionState()
+        }
+      }
     }
     ms.setActionHandler("play", () => {
       if (!isPlayingRef.current) {
@@ -793,12 +827,26 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       }
     });
     ms.setActionHandler("pause", () => void pause());
+    ms.setActionHandler("stop", () => void pause());
     ms.setActionHandler("nexttrack", () => void skipNext());
     ms.setActionHandler("previoustrack", () => void skipPrevious());
     ms.setActionHandler("seekto", (details) => {
       if (typeof details.seekTime === "number") {
         void seekToTime(details.seekTime);
       }
+    });
+    ms.setActionHandler("seekbackward", (details) => {
+      const offset = details.seekOffset ?? 10;
+      void seekToTime(Math.max(0, currentTimeRef.current - offset));
+    });
+    ms.setActionHandler("seekforward", (details) => {
+      const offset = details.seekOffset ?? 10;
+      const dur = durationRef.current;
+      const next =
+        Number.isFinite(dur) && dur > 0
+          ? Math.min(dur, currentTimeRef.current + offset)
+          : currentTimeRef.current + offset;
+      void seekToTime(next);
     });
   }, [
     nowPlayingItem,
@@ -808,6 +856,46 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     skipNext,
     skipPrevious,
     togglePlayPause,
+  ]);
+
+  // Keep Android / OS Media Session scrubber position and duration synced
+  useEffect(() => {
+    if (
+      typeof navigator === "undefined" ||
+      !("mediaSession" in navigator) ||
+      !nowPlayingItem
+    ) {
+      return;
+    }
+    const ms = navigator.mediaSession;
+    if (!("setPositionState" in ms)) return;
+
+    const dur = playbackInfo.duration;
+    if (!Number.isFinite(dur) || dur <= 0) return;
+
+    const now = Date.now();
+    if (
+      playbackInfo.isPlaying &&
+      now - lastMediaPositionSyncRef.current < 900
+    ) {
+      return;
+    }
+    lastMediaPositionSyncRef.current = now;
+
+    try {
+      ms.setPositionState({
+        duration: dur,
+        playbackRate: playbackInfo.isPlaying ? 1 : 0,
+        position: Math.min(Math.max(0, playbackInfo.currentTime), dur),
+      });
+    } catch {
+      // Ignore browsers with strict position state validation
+    }
+  }, [
+    nowPlayingItem,
+    playbackInfo.currentTime,
+    playbackInfo.duration,
+    playbackInfo.isPlaying,
   ]);
 
   // Initialize volume from localStorage
