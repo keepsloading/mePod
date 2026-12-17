@@ -2,7 +2,7 @@ import { useCallback, useRef } from "react";
 import { useHapticFeedback } from "@/hooks";
 
 const LONG_PRESS_THRESHOLD = 500;
-const MAX_PRESS_DRIFT_PX = 8;
+const MAX_PRESS_DRIFT_PX = 16;
 
 export interface UseLongPressHandlerProps {
   onLongPress: () => void;
@@ -77,11 +77,21 @@ export const useLongPressHandler = ({
     handleClearTimeout();
   }, [handleClearTimeout]);
 
+  const handlePointerLeave = useCallback(
+    (event: React.PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      isPressedRef.current = false;
+      startPointRef.current = null;
+      handleClearTimeout();
+    },
+    [handleClearTimeout]
+  );
+
   return {
     onPointerDown: handlePointerDown,
     onPointerMove: handlePointerMove,
     onPointerUp: handlePointerUp,
     onPointerCancel: handlePointerCancel,
-    onPointerLeave: handlePointerCancel,
+    onPointerLeave: handlePointerLeave,
   };
 };

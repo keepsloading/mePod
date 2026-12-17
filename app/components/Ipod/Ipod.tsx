@@ -8,7 +8,7 @@ import {
   useYoutubeMusic,
   YouTubeMusicProvider,
 } from "@/hooks";
-import { playClickSound, playFlipSound } from "@/utils/clickSound";
+import { playClickSound, playFlipSound, preloadClickSound } from "@/utils/clickSound";
 import { triggerFlipHaptics } from "@/hooks/useHapticFeedback";
 import { APP_URL } from "@/utils/constants/api";
 import { ClickWheel, ViewManager } from "@/components";
@@ -148,6 +148,10 @@ const Ipod = () => {
   const [flipDeg, setFlipDeg] = useState(0);
   const prevSideRef = useRef<"front" | "back" | null>(null);
   const flipTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    preloadClickSound();
+  }, []);
 
   useEffect(() => {
     if (!mouseControlEnabled) return;

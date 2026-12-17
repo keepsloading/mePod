@@ -58,6 +58,36 @@ export const preloadClickSound = (): void => {
   void loadClickBuffer();
 };
 
+export const unlockClickAudio = (): void => {
+  if (typeof window === "undefined") return;
+  const ctx = getAudioContext();
+  if (ctx && ctx.state === "suspended") {
+    void ctx.resume();
+  }
+  void loadClickBuffer();
+};
+
+const playSynthClick = (ctx: AudioContext, kind: ClickSoundKind): void => {
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(kind === "press" ? 950 : 1450, now);
+  osc.frequency.exponentialRampToValueAtTime(
+    kind === "press" ? 280 : 420,
+    now + (kind === "press" ? 0.018 : 0.01)
+  );
+  gain.gain.setValueAtTime(kind === "press" ? 0.22 : 0.14, now);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    now + (kind === "press" ? 0.02 : 0.012)
+  );
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + (kind === "press" ? 0.022 : 0.014));
+};
+
 export const playClickSound = (kind: ClickSoundKind = "tick"): void => {
   if (typeof window === "undefined") return;
 
@@ -89,7 +119,9 @@ export const playClickSound = (kind: ClickSoundKind = "tick"): void => {
       source.start(0);
       return;
     }
+    playSynthClick(ctx, kind);
     void loadClickBuffer();
+    return;
   }
 
   if (!htmlAudioFallback) {
