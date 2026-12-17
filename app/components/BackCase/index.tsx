@@ -5,10 +5,7 @@ import { APP_URL } from "@/utils/constants/api";
 import { DeviceThemeName } from "@/utils/themes";
 import pkg from "../../../package.json";
 
-const MODEL_NUMBER =
-  pkg.version === "1.4.8"
-    ? "V147"
-    : `V${pkg.version.split("-")[0].replace(/\./g, "")}`;
+const MODEL_NUMBER = `V${pkg.version.split("-")[0].replace(/\./g, "")}`;
 
 interface BackplatePalette {
   etchColor: string;
