@@ -63,7 +63,7 @@ const SearchViewComponent = () => {
     return [
       {
         type: "action",
-        label: "Search",
+        label: searchTerm || submittedQuery ? "Edit Search" : "Search",
         sublabel: searchTerm
           ? `Results for: ${searchTerm}`
           : "Enter text to search",
@@ -151,8 +151,8 @@ const SearchViewComponent = () => {
   });
 
   useEffect(() => {
-    setActiveIndex(0);
-  }, [options.length, setActiveIndex]);
+    setActiveIndex(options.length > 1 ? 1 : 0);
+  }, [options.length, searchResults, setActiveIndex]);
 
   useEffectOnce(() => {
     showKeyboard();

@@ -15,24 +15,19 @@ const Container = styled(motion.div)`
 `;
 
 const Image = styled.img`
-  height: 7.5em;
-  width: 7.5em;
+  height: 6em;
+  width: 6em;
   object-fit: contain;
-  border-radius: 18px;
+  border-radius: 16px;
   flex-shrink: 0;
-  margin: ${Unit.XS} ${Unit.XS} 4px;
+  margin: ${Unit.XS};
 `;
 
 const Text = styled.h3`
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  color: rgba(255, 255, 255, 0.78);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
 `;
 
 const SettingsPreview = () => {

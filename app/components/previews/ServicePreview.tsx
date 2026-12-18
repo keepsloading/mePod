@@ -21,14 +21,16 @@ const Image = styled.img`
 `;
 
 const Text = styled.h3`
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 `;
 
 const Subtext = styled(Text)`
-  font-size: 14px;
+  margin-top: 2px;
+  font-size: 13px;
   font-weight: 400;
+  opacity: 0.85;
 `;
 
 const strings = {
