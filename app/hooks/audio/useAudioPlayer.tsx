@@ -12,16 +12,13 @@ import { useEventListener, useHapticFeedback } from "@/hooks";
 import { useSettings, VOLUME_KEY, ShuffleMode, RepeatMode } from "..";
 import { IpodEvent } from "@/utils/events";
 import { fetchYoutubeMusic } from "@/hooks/youtubeMusic/useYoutubeMusic";
-
-const PLAYBACK_MEMORY_KEY = "ipod_playback_memory";
-
-interface PersistedPlaybackState {
-  queue: MediaApi.Song[];
-  queuePosition: number;
-  currentTime: number;
-  playlistName?: string;
-  playlistArtworkUrl?: string;
-}
+import {
+  clearPlaybackMemory,
+  PersistedPlaybackState,
+  readPlaybackMemory,
+  readPlaybackSnapshotSync,
+  writePlaybackMemory,
+} from "@/utils/playbackMemory";
 
 const defaultPlaybackInfoState = {
   isPlaying: false,
@@ -580,13 +577,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     sendYoutubeCommand("stopVideo");
     syncQueueState([], 0);
     youtubeStartedAt.current = undefined;
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.removeItem(PLAYBACK_MEMORY_KEY);
-      } catch {
-        // Ignore storage errors
-      }
-    }
+    void clearPlaybackMemory();
 
     setNowPlayingItem(undefined);
     setPlaybackInfo(defaultPlaybackInfoState);
@@ -957,60 +948,79 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   // Restore last playback queue and track (always paused) on fresh reload
   useEffect(() => {
     if (typeof window === "undefined") return;
-    try {
-      const raw = localStorage.getItem(PLAYBACK_MEMORY_KEY);
-      if (!raw) {
-        hasHydratedMemoryRef.current = true;
+    let cancelled = false;
+    let userStartedPlayback = false;
+
+    const applyRestoredState = (
+      parsed: PersistedPlaybackState,
+      fullQueueOnly: boolean
+    ) => {
+      const savedQueue = parsed.queue.filter((song) => song && !isLocalSong(song));
+      if (savedQueue.length === 0) return;
+      const safePos = Math.min(
+        Math.max(parsed.queuePosition, 0),
+        savedQueue.length - 1
+      );
+      const restoredSong = savedQueue[safePos];
+      if (!restoredSong) return;
+
+      if (fullQueueOnly) {
+        syncQueueState(savedQueue, safePos);
         return;
       }
-      const parsed = JSON.parse(raw) as Partial<PersistedPlaybackState>;
-      const savedQueue = Array.isArray(parsed.queue)
-        ? parsed.queue.filter((song) => song && !isLocalSong(song))
-        : [];
-      const rawPos =
-        typeof parsed.queuePosition === "number" ? parsed.queuePosition : 0;
-      const safePos = Math.min(Math.max(rawPos, 0), savedQueue.length - 1);
-      const restoredSong = savedQueue[safePos];
 
-      if (savedQueue.length > 0 && restoredSong) {
-        const dur =
-          typeof restoredSong.duration === "number" && restoredSong.duration > 0
-            ? restoredSong.duration
-            : 0;
-        const rawTime =
-          typeof parsed.currentTime === "number" &&
-          Number.isFinite(parsed.currentTime)
-            ? Math.max(0, parsed.currentTime)
-            : 0;
-        const cur = dur > 0 ? Math.min(rawTime, dur) : rawTime;
+      const dur =
+        typeof restoredSong.duration === "number" && restoredSong.duration > 0
+          ? restoredSong.duration
+          : 0;
+      const cur = dur > 0 ? Math.min(parsed.currentTime, dur) : parsed.currentTime;
 
-        pendingRestoreRef.current = true;
-        syncQueueState(savedQueue, safePos);
-        setRestoredIframeConfig({
-          songId: restoredSong.id,
-          startTime: Math.floor(cur),
-        });
-        setNowPlayingItem({
-          ...restoredSong,
-          playlistName: parsed.playlistName,
-          playlistArtworkUrl: parsed.playlistArtworkUrl,
-        });
-        setPlaybackInfo({
-          isPlaying: false,
-          isPaused: true,
-          isLoading: false,
-          currentTime: cur,
-          duration: dur,
-          timeRemaining:
-            dur > 0 ? Math.max(Math.round(dur) - Math.floor(cur), 0) : 0,
-          percent: dur > 0 ? (cur / dur) * 100 : 0,
-        });
-      }
-    } catch {
-      // Ignore malformed persisted playback state
-    } finally {
-      hasHydratedMemoryRef.current = true;
+      pendingRestoreRef.current = true;
+      syncQueueState(savedQueue, safePos);
+      setRestoredIframeConfig({
+        songId: restoredSong.id,
+        startTime: Math.floor(cur),
+      });
+      setNowPlayingItem({
+        ...restoredSong,
+        playlistName: parsed.playlistName,
+        playlistArtworkUrl: parsed.playlistArtworkUrl,
+      });
+      setPlaybackInfo({
+        isPlaying: false,
+        isPaused: true,
+        isLoading: false,
+        currentTime: cur,
+        duration: dur,
+        timeRemaining:
+          dur > 0 ? Math.max(Math.round(dur) - Math.floor(cur), 0) : 0,
+        percent: dur > 0 ? (cur / dur) * 100 : 0,
+      });
+    };
+
+    const syncSnapshot = readPlaybackSnapshotSync();
+    if (syncSnapshot) {
+      applyRestoredState(syncSnapshot, false);
     }
+    hasHydratedMemoryRef.current = true;
+
+    void readPlaybackMemory().then((fullState) => {
+      if (cancelled || !fullState) return;
+      // Don't overwrite if the user already started playing something else in this session
+      if (userStartedPlayback || isPlayingRef.current) return;
+      if (nowPlayingIdRef.current && syncSnapshot) {
+        const syncTrack = syncSnapshot.queue[syncSnapshot.queuePosition];
+        if (syncTrack && nowPlayingIdRef.current !== syncTrack.id) return;
+        applyRestoredState(fullState, true);
+      } else if (!nowPlayingIdRef.current) {
+        applyRestoredState(fullState, false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      userStartedPlayback = true;
+    };
   }, [syncQueueState]);
 
   const persistPlaybackMemory = useCallback(() => {
@@ -1019,66 +1029,35 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       if (!nowPlayingItem) return;
       pendingRestoreRef.current = false;
     }
-    try {
-      if (!nowPlayingItem) {
-        return;
-      }
-      if (isLocalSong(nowPlayingItem)) {
-        localStorage.removeItem(PLAYBACK_MEMORY_KEY);
-        return;
-      }
-      const nonLocalQueue = youtubeQueue.current.filter(
-        (song) => song && !isLocalSong(song)
-      );
-      if (nonLocalQueue.length === 0) {
-        localStorage.removeItem(PLAYBACK_MEMORY_KEY);
-        return;
-      }
-      const currentInFiltered = nonLocalQueue.findIndex(
-        (song) => song.id === nowPlayingItem.id
-      );
-      const safePos =
-        currentInFiltered >= 0
-          ? currentInFiltered
-          : Math.min(
-              Math.max(youtubeQueuePosition.current, 0),
-              nonLocalQueue.length - 1
-            );
-      const compactQueue = nonLocalQueue.map((song) => ({
-        id: song.id,
-        name: song.name,
-        artistName: song.artistName,
-        albumName: song.albumName,
-        duration: song.duration,
-        trackNumber: song.trackNumber,
-        artwork: song.artwork,
-        url: song.url,
-      }));
-      const payload: PersistedPlaybackState = {
-        queue: compactQueue,
-        queuePosition: safePos,
-        currentTime: currentTimeRef.current,
-        playlistName: nowPlayingItem.playlistName,
-        playlistArtworkUrl: nowPlayingItem.playlistArtworkUrl,
-      };
-      try {
-        localStorage.setItem(PLAYBACK_MEMORY_KEY, JSON.stringify(payload));
-      } catch {
-        const start = Math.max(0, safePos - 25);
-        const end = Math.min(compactQueue.length, safePos + 50);
-        const windowQueue = compactQueue.slice(start, end);
-        localStorage.setItem(
-          PLAYBACK_MEMORY_KEY,
-          JSON.stringify({
-            ...payload,
-            queue: windowQueue,
-            queuePosition: safePos - start,
-          })
-        );
-      }
-    } catch {
-      // Ignore storage quota or serialization errors
+    if (!nowPlayingItem) return;
+    if (isLocalSong(nowPlayingItem)) {
+      void clearPlaybackMemory();
+      return;
     }
+    const nonLocalQueue = youtubeQueue.current.filter(
+      (song) => song && !isLocalSong(song)
+    );
+    if (nonLocalQueue.length === 0) {
+      void clearPlaybackMemory();
+      return;
+    }
+    const currentInFiltered = nonLocalQueue.findIndex(
+      (song) => song.id === nowPlayingItem.id
+    );
+    const safePos =
+      currentInFiltered >= 0
+        ? currentInFiltered
+        : Math.min(
+            Math.max(youtubeQueuePosition.current, 0),
+            nonLocalQueue.length - 1
+          );
+    void writePlaybackMemory({
+      queue: nonLocalQueue,
+      queuePosition: safePos,
+      currentTime: currentTimeRef.current,
+      playlistName: nowPlayingItem.playlistName,
+      playlistArtworkUrl: nowPlayingItem.playlistArtworkUrl,
+    });
   }, [nowPlayingItem]);
 
   useEffect(() => {
@@ -1089,7 +1068,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   useEffect(() => {
     if (!nowPlayingItem) return;
     const now = Date.now();
-    if (now - lastSavedMemoryAtRef.current < 3000) return;
+    if (now - lastSavedMemoryAtRef.current < 2000) return;
     lastSavedMemoryAtRef.current = now;
     persistPlaybackMemory();
   }, [nowPlayingItem, playbackInfo.currentTime, persistPlaybackMemory]);
@@ -1101,9 +1080,11 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         persistPlaybackMemory();
       }
     };
+    window.addEventListener("pagehide", flushMemory);
     window.addEventListener("beforeunload", flushMemory);
     document.addEventListener("visibilitychange", handleVisibilityFlush);
     return () => {
+      window.removeEventListener("pagehide", flushMemory);
       window.removeEventListener("beforeunload", flushMemory);
       document.removeEventListener("visibilitychange", handleVisibilityFlush);
     };
