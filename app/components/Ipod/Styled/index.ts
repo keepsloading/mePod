@@ -228,17 +228,45 @@ export const ToolbarSegmentButton = styled.button<{
     background 0.12s ease,
     opacity 0.12s ease;
 
-  &:hover:not(:disabled) {
-    background: ${({ $deviceTheme, $active }) =>
-      $active
-        ? getToolbarPalette($deviceTheme).activeHoverBg
-        : getToolbarPalette($deviceTheme).segHoverBg};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: ${({ $deviceTheme, $active }) =>
+        $active
+          ? getToolbarPalette($deviceTheme).activeHoverBg
+          : getToolbarPalette($deviceTheme).segHoverBg};
+    }
+
+    &:hover:not(:disabled) ${ToolbarTooltip},
+    &:focus-visible ${ToolbarTooltip} {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   }
 
-  &:hover:not(:disabled) ${ToolbarTooltip},
-  &:focus-visible ${ToolbarTooltip} {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
+  @media (hover: none), (pointer: coarse) {
+    &:hover:not(:disabled),
+    &:focus-visible:not(:disabled) {
+      background: ${({ $deviceTheme, $active }) =>
+        $active ? getToolbarPalette($deviceTheme).activeBg : "transparent"};
+    }
+
+    &:hover ${ToolbarTooltip},
+    &:focus-visible ${ToolbarTooltip} {
+      opacity: 0;
+    }
+  }
+
+  ${Screen.SM.MediaQuery} {
+    &:hover:not(:disabled),
+    &:focus-visible:not(:disabled) {
+      background: ${({ $deviceTheme, $active }) =>
+        $active ? getToolbarPalette($deviceTheme).activeBg : "transparent"};
+    }
+
+    &:hover ${ToolbarTooltip},
+    &:focus-visible ${ToolbarTooltip} {
+      opacity: 0;
+    }
   }
 
   &:active:not(:disabled) {

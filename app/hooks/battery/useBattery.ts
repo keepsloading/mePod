@@ -7,7 +7,7 @@ const OFFLINE_POLL_MS = 5000;
 /**
  * Reflects device network connectivity in the iPod battery indicator:
  * - Online: 100% charged and plugged in
- * - Offline: Low battery (15%, red warning) and unplugged
+ * - Offline: Low battery (20%, red warning) and unplugged
  */
 const useBattery = () => {
   const [isOnline, setIsOnline] = useState<boolean>(true);
@@ -104,7 +104,7 @@ const useBattery = () => {
   }, []);
 
   return {
-    chargePercent: isOnline ? 100 : 15,
+    chargePercent: isOnline ? 100 : 20,
     isCharging: isOnline,
   };
 };

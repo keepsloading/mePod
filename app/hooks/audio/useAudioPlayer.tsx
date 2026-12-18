@@ -1044,14 +1044,38 @@ export const AudioPlayerProvider = ({ children }: Props) => {
               Math.max(youtubeQueuePosition.current, 0),
               nonLocalQueue.length - 1
             );
+      const compactQueue = nonLocalQueue.map((song) => ({
+        id: song.id,
+        name: song.name,
+        artistName: song.artistName,
+        albumName: song.albumName,
+        duration: song.duration,
+        trackNumber: song.trackNumber,
+        artwork: song.artwork,
+        url: song.url,
+      }));
       const payload: PersistedPlaybackState = {
-        queue: nonLocalQueue,
+        queue: compactQueue,
         queuePosition: safePos,
         currentTime: currentTimeRef.current,
         playlistName: nowPlayingItem.playlistName,
         playlistArtworkUrl: nowPlayingItem.playlistArtworkUrl,
       };
-      localStorage.setItem(PLAYBACK_MEMORY_KEY, JSON.stringify(payload));
+      try {
+        localStorage.setItem(PLAYBACK_MEMORY_KEY, JSON.stringify(payload));
+      } catch {
+        const start = Math.max(0, safePos - 25);
+        const end = Math.min(compactQueue.length, safePos + 50);
+        const windowQueue = compactQueue.slice(start, end);
+        localStorage.setItem(
+          PLAYBACK_MEMORY_KEY,
+          JSON.stringify({
+            ...payload,
+            queue: windowQueue,
+            queuePosition: safePos - start,
+          })
+        );
+      }
     } catch {
       // Ignore storage quota or serialization errors
     }

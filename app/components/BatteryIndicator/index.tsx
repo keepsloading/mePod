@@ -4,7 +4,7 @@ import { Bolt } from "./icons/bolt";
 import { Plug } from "./icons/plug";
 
 const batteryHealthyColor = "#A5E07F";
-const batteryWarningColor = "#D17F6B";
+const batteryWarningColor = "#E03C31";
 
 const Container = styled.div`
   width: fit-content;
@@ -95,7 +95,7 @@ interface Props {
 const BatteryIndicator = ({ className }: Props) => {
   const { chargePercent, isCharging } = useBattery();
 
-  const clampedChargePercent = chargePercent <= 15 ? 15 : chargePercent;
+  const clampedChargePercent = chargePercent <= 20 ? 20 : chargePercent;
 
   const shouldShowPlugIcon = isCharging && chargePercent === 100;
   const shouldShowBoltIcon = isCharging && chargePercent < 100;
