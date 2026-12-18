@@ -119,6 +119,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     startTime: number;
   } | null>(null);
   const hasHydratedMemoryRef = useRef(false);
+  const pendingRestoreRef = useRef(false);
   const lastSavedMemoryAtRef = useRef(0);
   const youtubeQueue = useRef<MediaApi.Song[]>([]);
   const youtubeQueuePosition = useRef(0);
@@ -201,6 +202,8 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     ) => {
       const song = songs[index];
       if (!song) return;
+      hasHydratedMemoryRef.current = true;
+      pendingRestoreRef.current = false;
       setRestoredIframeConfig(null);
       userPausedAtRef.current = 0;
       isPlayingAdRef.current = false;
@@ -577,6 +580,13 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     sendYoutubeCommand("stopVideo");
     syncQueueState([], 0);
     youtubeStartedAt.current = undefined;
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(PLAYBACK_MEMORY_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    }
 
     setNowPlayingItem(undefined);
     setPlaybackInfo(defaultPlaybackInfoState);
@@ -682,8 +692,17 @@ export const AudioPlayerProvider = ({ children }: Props) => {
               !isAd && typeof info.duration === "number" && info.duration > 0
                 ? info.duration
                 : prev.duration;
+            const ignoreInitialZeroTime =
+              prev.isPaused &&
+              prev.currentTime > 0 &&
+              info.currentTime === 0 &&
+              (info.playerState === undefined ||
+                info.playerState === -1 ||
+                info.playerState === 5);
             const nextTime =
-              !isAd && typeof info.currentTime === "number"
+              !isAd &&
+              typeof info.currentTime === "number" &&
+              !ignoreInitialZeroTime
                 ? info.currentTime
                 : prev.currentTime;
             const boundedTime =
@@ -965,6 +984,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
             : 0;
         const cur = dur > 0 ? Math.min(rawTime, dur) : rawTime;
 
+        pendingRestoreRef.current = true;
         syncQueueState(savedQueue, safePos);
         setRestoredIframeConfig({
           songId: restoredSong.id,
@@ -995,8 +1015,15 @@ export const AudioPlayerProvider = ({ children }: Props) => {
 
   const persistPlaybackMemory = useCallback(() => {
     if (typeof window === "undefined" || !hasHydratedMemoryRef.current) return;
+    if (pendingRestoreRef.current) {
+      if (!nowPlayingItem) return;
+      pendingRestoreRef.current = false;
+    }
     try {
-      if (!nowPlayingItem || isLocalSong(nowPlayingItem)) {
+      if (!nowPlayingItem) {
+        return;
+      }
+      if (isLocalSong(nowPlayingItem)) {
         localStorage.removeItem(PLAYBACK_MEMORY_KEY);
         return;
       }
@@ -1201,6 +1228,9 @@ export const AudioPlayerProvider = ({ children }: Props) => {
               }),
               "*"
             );
+            if (isPlayingRef.current) {
+              sendYoutubeCommand("playVideo");
+            }
           }}
         />
       )}

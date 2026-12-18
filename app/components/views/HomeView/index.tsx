@@ -18,9 +18,13 @@ const strings = {
 };
 
 const HomeViewComponent = () => {
-  const { nowPlayingItem } = useAudioPlayer();
+  const { nowPlayingItem, playbackInfo } = useAudioPlayer();
   const { showView, viewStack } = useViewContext();
   const signInOptions = useSignInOptions();
+  const nowPlayingLabel =
+    playbackInfo.isPlaying && !playbackInfo.isPaused
+      ? strings.nowPlaying
+      : "Last Played";
 
   const options: SelectableListOption[] = useMemo(
     () => [
@@ -56,12 +60,12 @@ const HomeViewComponent = () => {
       }),
       ...getConditionalOption(!!nowPlayingItem, {
         type: "view",
-        label: strings.nowPlaying,
+        label: nowPlayingLabel,
         viewId: "nowPlaying",
         preview: SplitScreenPreview.NowPlaying,
       }),
     ],
-    [signInOptions, nowPlayingItem]
+    [signInOptions, nowPlayingItem, nowPlayingLabel]
   );
 
   const handleIdleState = useCallback(() => {
