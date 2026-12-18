@@ -543,7 +543,7 @@ export const ShellFlipper = styled.div<{
   }
 `;
 
-const BaseShell = styled.div`
+const BaseShell = styled.div<{ $rounded?: boolean }>`
   position: absolute;
   inset: 0;
   display: flex;
@@ -570,7 +570,7 @@ const BaseShell = styled.div`
   }
 
   ${Screen.SM.MediaQuery} {
-    border-radius: 0;
+    border-radius: ${({ $rounded }) => ($rounded ? "30px" : "0")};
     -webkit-box-reflect: unset;
   }
 `;
@@ -709,6 +709,7 @@ const BaseSideEdge = styled.div<{ $deviceTheme: DeviceThemeName }>`
 export const MidChassisSlice = styled.div<{
   $deviceTheme: DeviceThemeName;
   $z: number;
+  $rounded?: boolean;
 }>`
   position: absolute;
   inset: 0;
@@ -729,7 +730,7 @@ export const MidChassisSlice = styled.div<{
   }};
 
   ${Screen.SM.MediaQuery} {
-    border-radius: 0;
+    border-radius: ${({ $rounded }) => ($rounded ? "30px" : "0")};
     display: ${({ $z }) => (Math.abs($z) > 14 ? "none" : "block")};
   }
 `;

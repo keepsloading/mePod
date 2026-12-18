@@ -489,6 +489,7 @@ const Ipod = () => {
                             $deviceTheme={deviceTheme}
                             $hidden={deviceSide === "back"}
                             $is3d={is3d}
+                            $rounded={zoomScale !== 1}
                           >
                             <Sticker $deviceTheme={deviceTheme} />
                             <Sticker2 $deviceTheme={deviceTheme} />
@@ -505,6 +506,7 @@ const Ipod = () => {
                           <BackShell
                             $deviceTheme={deviceTheme}
                             $hidden={deviceSide !== "back"}
+                            $rounded={zoomScale !== 1}
                           >
                             <BackCase />
                           </BackShell>
@@ -518,6 +520,7 @@ const Ipod = () => {
                                   key={z}
                                   $deviceTheme={deviceTheme}
                                   $z={z}
+                                  $rounded={zoomScale !== 1}
                                 />
                               ))}
                               <SideEdgeLeft $deviceTheme={deviceTheme} />
