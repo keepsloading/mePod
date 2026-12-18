@@ -1,5 +1,5 @@
 "use client";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import {
   AudioPlayerProvider,
@@ -15,17 +15,20 @@ import { ClickWheel, ViewManager } from "@/components";
 import BackCase from "@/components/BackCase";
 import {
   BackShell,
+  ChevronToggleButton,
   DockSlot,
-  FlipCaseButton,
+  FloatingToolbar,
   HeadphoneJack,
   HoldSwitch,
   MidChassisSlice,
+  RightControlColumn,
   ScreenContainer,
   ClickWheelContainer,
-  MouseControlButton,
   Shell,
   ShellFlipWrapper,
   ShellFlipper,
+  ShellZoomViewport,
+  ShellZoomWrapper,
   SideEdgeBottom,
   SideEdgeLeft,
   SideEdgeRight,
@@ -33,6 +36,10 @@ import {
   Sticker,
   Sticker2,
   Sticker3,
+  ToolbarButton,
+  ToolbarTooltip,
+  ToolbarTray,
+  ZoomReadout,
 } from "@/components/Ipod/Styled";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import ViewContextProvider from "@/providers/ViewContextProvider";
@@ -141,9 +148,19 @@ const StartupGate = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+const MIN_ZOOM = 0.7;
+const MAX_ZOOM = 1.3;
+const ZOOM_STEP = 0.1;
+const ZOOM_STORAGE_KEY = "ipodZoomScale";
+
+const clampZoom = (value: number) =>
+  Math.round(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value)) * 10) / 10;
+
 const Ipod = () => {
   const [queryClient] = useState(() => new QueryClient());
   const [mouseControlEnabled, setMouseControlEnabled] = useState(false);
+  const [controlsExpanded, setControlsExpanded] = useState(false);
+  const [zoomScale, setZoomScale] = useState(1);
   const [isFlipping, setIsFlipping] = useState(false);
   const [flipDeg, setFlipDeg] = useState(0);
   const prevSideRef = useRef<"front" | "back" | null>(null);
@@ -151,6 +168,27 @@ const Ipod = () => {
 
   useEffect(() => {
     preloadClickSound();
+    try {
+      const saved = parseFloat(localStorage.getItem(ZOOM_STORAGE_KEY) ?? "");
+      if (Number.isFinite(saved) && saved > 0) {
+        setZoomScale(clampZoom(saved));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const updateZoom = useCallback((updater: number | ((prev: number) => number)) => {
+    setZoomScale((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      const clamped = clampZoom(next);
+      try {
+        localStorage.setItem(ZOOM_STORAGE_KEY, `${clamped}`);
+      } catch {
+        // Ignore storage errors
+      }
+      return clamped;
+    });
   }, []);
 
   useEffect(() => {
@@ -199,95 +237,195 @@ const Ipod = () => {
                       }, 1150);
                     }
                     const is3d = isFlipping || deviceSide === "back";
+                    const handleFlipDevice = () =>
+                      setSettings((prev) => {
+                        const nextSide =
+                          prev.deviceSide === "back" ? "front" : "back";
+                        if (prev.clickSoundEnabled) {
+                          playFlipSound(
+                            nextSide === "back" ? "toBack" : "toFront"
+                          );
+                        }
+                        if (prev.hapticsEnabled) {
+                          triggerFlipHaptics();
+                        }
+                        return {
+                          ...prev,
+                          deviceSide: nextSide,
+                        };
+                      });
+
+                    const flipIcon = (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="17"
+                        height="17"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M17 3l3 3-3 3" />
+                        <path d="M4 11V9a3 3 0 0 1 3-3h13" />
+                        <path d="M7 21l-3-3 3-3" />
+                        <path d="M20 13v2a3 3 0 0 1-3 3H4" />
+                      </svg>
+                    );
+
+                    const flipLabel =
+                      deviceSide === "back" ? "Flip to Front" : "Flip to Back";
+
                     return (
                     <>
-                      <MouseControlButton
-                        type="button"
-                        $active={mouseControlEnabled}
-                        aria-label={
-                          mouseControlEnabled
-                            ? "Disable mouse hover control"
-                            : "Enable mouse hover control"
-                        }
-                        aria-pressed={mouseControlEnabled}
-                        title={
-                          mouseControlEnabled
-                            ? "Mouse control on · Esc to turn off"
-                            : "Mouse control off · Click to turn on"
-                        }
-                        onClick={() => {
-                          if (clickSoundEnabled) {
-                            playClickSound("press");
-                          }
-                          setMouseControlEnabled((enabled) => !enabled);
-                        }}
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="18"
-                          height="18"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
+                      <FloatingToolbar>
+                        <ToolbarTray
+                          $deviceTheme={deviceTheme}
+                          $mobileExpanded={controlsExpanded}
                         >
-                          <circle cx="12" cy="12" r="8.5" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                      </MouseControlButton>
-                      <FlipCaseButton
-                        type="button"
-                        $active={deviceSide === "back"}
-                        aria-label={
-                          deviceSide === "back"
-                            ? "Flip to front"
-                            : "Flip to back"
-                        }
-                        aria-pressed={deviceSide === "back"}
-                        title={
-                          deviceSide === "back"
-                            ? "Flip to front"
-                            : "Flip to back"
-                        }
-                        onClick={() =>
-                          setSettings((prev) => {
-                            const nextSide =
-                              prev.deviceSide === "back" ? "front" : "back";
-                            if (prev.clickSoundEnabled) {
-                              playFlipSound(
-                                nextSide === "back" ? "toBack" : "toFront"
-                              );
+                          <ToolbarButton
+                            type="button"
+                            $deviceTheme={deviceTheme}
+                            $mobileOnly
+                            $active={deviceSide === "back"}
+                            aria-label={flipLabel}
+                            aria-pressed={deviceSide === "back"}
+                            onClick={handleFlipDevice}
+                          >
+                            {flipIcon}
+                            <ToolbarTooltip>{flipLabel}</ToolbarTooltip>
+                          </ToolbarButton>
+                          <ToolbarButton
+                            type="button"
+                            $deviceTheme={deviceTheme}
+                            aria-label="Zoom out"
+                            disabled={zoomScale <= MIN_ZOOM}
+                            onClick={() => {
+                              if (clickSoundEnabled) {
+                                playClickSound("press");
+                              }
+                              updateZoom(zoomScale - ZOOM_STEP);
+                            }}
+                          >
+                            −
+                            <ToolbarTooltip>Zoom Out</ToolbarTooltip>
+                          </ToolbarButton>
+                          <ZoomReadout
+                            $deviceTheme={deviceTheme}
+                            aria-label={`Zoom ${Math.round(zoomScale * 100)}%`}
+                          >
+                            {Math.round(zoomScale * 100)}%
+                          </ZoomReadout>
+                          <ToolbarButton
+                            type="button"
+                            $deviceTheme={deviceTheme}
+                            aria-label="Zoom in"
+                            disabled={zoomScale >= MAX_ZOOM}
+                            onClick={() => {
+                              if (clickSoundEnabled) {
+                                playClickSound("press");
+                              }
+                              updateZoom(zoomScale + ZOOM_STEP);
+                            }}
+                          >
+                            +
+                            <ToolbarTooltip>Zoom In</ToolbarTooltip>
+                          </ToolbarButton>
+                        </ToolbarTray>
+                        <RightControlColumn>
+                          <ToolbarButton
+                            type="button"
+                            $deviceTheme={deviceTheme}
+                            $desktopOnly
+                            $active={mouseControlEnabled}
+                            aria-label={
+                              mouseControlEnabled
+                                ? "Disable mouse hover control"
+                                : "Enable mouse hover control"
                             }
-                            if (prev.hapticsEnabled) {
-                              triggerFlipHaptics();
+                            aria-pressed={mouseControlEnabled}
+                            onClick={() => {
+                              if (clickSoundEnabled) {
+                                playClickSound("press");
+                              }
+                              setMouseControlEnabled((enabled) => !enabled);
+                            }}
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="17"
+                              height="17"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.9"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 3l14 8-6 2-3 6-5-16z" />
+                            </svg>
+                            <ToolbarTooltip>
+                              {mouseControlEnabled
+                                ? "Mouse Control: On"
+                                : "Mouse Control: Off"}
+                            </ToolbarTooltip>
+                          </ToolbarButton>
+                          <ToolbarButton
+                            type="button"
+                            $deviceTheme={deviceTheme}
+                            $desktopOnly
+                            $active={deviceSide === "back"}
+                            aria-label={flipLabel}
+                            aria-pressed={deviceSide === "back"}
+                            onClick={handleFlipDevice}
+                          >
+                            {flipIcon}
+                            <ToolbarTooltip>{flipLabel}</ToolbarTooltip>
+                          </ToolbarButton>
+                          <ChevronToggleButton
+                            type="button"
+                            $deviceTheme={deviceTheme}
+                            $active={controlsExpanded}
+                            aria-label={
+                              controlsExpanded
+                                ? "Collapse zoom controls"
+                                : "Expand zoom controls"
                             }
-                            return {
-                              ...prev,
-                              deviceSide: nextSide,
-                            };
-                          })
-                        }
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="18"
-                          height="18"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M17 3l3 3-3 3" />
-                          <path d="M4 11V9a3 3 0 0 1 3-3h13" />
-                          <path d="M7 21l-3-3 3-3" />
-                          <path d="M20 13v2a3 3 0 0 1-3 3H4" />
-                        </svg>
-                      </FlipCaseButton>
-                      <ShellFlipWrapper>
+                            aria-expanded={controlsExpanded}
+                            onClick={() => {
+                              if (clickSoundEnabled) {
+                                playClickSound("press");
+                              }
+                              setControlsExpanded((open) => !open);
+                            }}
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="18"
+                              height="18"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              {controlsExpanded ? (
+                                <path d="M9 6l6 6-6 6" />
+                              ) : (
+                                <path d="M15 6l-6 6 6 6" />
+                              )}
+                            </svg>
+                            <ToolbarTooltip>
+                              {controlsExpanded ? "Hide Zoom" : "Zoom"}
+                            </ToolbarTooltip>
+                          </ChevronToggleButton>
+                        </RightControlColumn>
+                      </FloatingToolbar>
+                      <ShellZoomViewport $zoom={zoomScale} $deviceTheme={deviceTheme}>
+                        <ShellZoomWrapper $zoom={zoomScale}>
+                          <ShellFlipWrapper>
                         <ShellFlipper
                           $flipDeg={flipDeg}
                           $is3d={is3d}
@@ -354,7 +492,9 @@ const Ipod = () => {
                             </>
                           )}
                         </ShellFlipper>
-                      </ShellFlipWrapper>
+                        </ShellFlipWrapper>
+                        </ShellZoomWrapper>
+                      </ShellZoomViewport>
                     </>
                     );
                   }}
