@@ -33,7 +33,6 @@ const MusicViewComponent = () => {
         type: "view",
         label: "Local Files",
         viewId: "localMusic",
-        isPlaying: Boolean(nowPlayingItem?.isLocal),
         preview: SplitScreenPreview.Music,
       },
       {
@@ -42,9 +41,6 @@ const MusicViewComponent = () => {
         viewId: "songs",
         props: { songs: likedSongs },
         headerTitle: "Liked Songs",
-        isPlaying: Boolean(
-          nowPlayingItem && likedSongs.some((s) => s.id === nowPlayingItem.id)
-        ),
         preview: SplitScreenPreview.Music,
       },
       {
@@ -59,7 +55,6 @@ const MusicViewComponent = () => {
         label: "Playlists",
         sublabel: librarySublabel,
         viewId: "playlists",
-        isPlaying: Boolean(nowPlayingItem?.playlistName),
         preview: SplitScreenPreview.Music,
       },
       {
@@ -67,7 +62,6 @@ const MusicViewComponent = () => {
         label: "Artists",
         sublabel: librarySublabel,
         viewId: "artists",
-        isPlaying: Boolean(nowPlayingItem?.artistName),
         preview: SplitScreenPreview.Music,
       },
       {
@@ -75,7 +69,6 @@ const MusicViewComponent = () => {
         label: "Albums",
         sublabel: librarySublabel,
         viewId: "albums",
-        isPlaying: Boolean(nowPlayingItem?.albumName),
         preview: SplitScreenPreview.Music,
       },
     ];

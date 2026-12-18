@@ -5,7 +5,7 @@ import { SelectableListOption } from "@/components/SelectableList";
 import SelectableListView from "@/components/SelectableListView";
 import { SplitScreenPreview } from "@/components/previews";
 import { defineView } from "@/components/views/defineView";
-import { useAudioPlayer, useSettings } from "@/hooks";
+import { useSettings } from "@/hooks";
 import * as Utils from "@/utils";
 import { useFetchArtists } from "@/hooks/utils/useDataFetcher";
 
@@ -21,7 +21,6 @@ const ArtistsViewComponent = ({
   showImages = false,
 }: Props) => {
   const { isAuthorized, isOffline } = useSettings();
-  const { nowPlayingItem } = useAudioPlayer();
   const {
     data: fetchedArtists,
     fetchNextPage,
@@ -43,9 +42,6 @@ const ArtistsViewComponent = ({
           headerTitle: artist.name,
           label: artist.name,
           viewId: "artist",
-          isPlaying: Boolean(
-            nowPlayingItem && nowPlayingItem.artistName === artist.name
-          ),
           imageUrl: showImages
             ? (Utils.getArtwork(50, artist.artwork?.url) ?? "artists_icon.svg")
             : "",
@@ -53,7 +49,7 @@ const ArtistsViewComponent = ({
         })
       ) ?? []
     );
-  }, [artists, fetchedArtists, inLibrary, nowPlayingItem, showImages]);
+  }, [artists, fetchedArtists, inLibrary, showImages]);
 
   const isLoading = !options.length && isQueryLoading;
 

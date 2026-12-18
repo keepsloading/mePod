@@ -98,7 +98,6 @@ const NowPlayingViewComponent = () => {
               type: "view" as const,
               label: `Up Next (${queue.length})`,
               viewId: "upNext" as const,
-              isPlaying: true,
             },
           ]
         : []),
