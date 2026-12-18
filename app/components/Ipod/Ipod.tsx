@@ -37,6 +37,8 @@ import {
   Sticker2,
   Sticker3,
   ToolbarButton,
+  ToolbarDivider,
+  ToolbarSegmentButton,
   ToolbarTooltip,
   ToolbarTray,
   ZoomReadout,
@@ -165,6 +167,7 @@ const Ipod = () => {
   const [flipDeg, setFlipDeg] = useState(0);
   const prevSideRef = useRef<"front" | "back" | null>(null);
   const flipTimerRef = useRef<number | null>(null);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     preloadClickSound();
@@ -190,6 +193,32 @@ const Ipod = () => {
       return clamped;
     });
   }, []);
+
+  useEffect(() => {
+    if (!controlsExpanded) return;
+
+    const handleOutsideInteraction = (event: PointerEvent) => {
+      if (
+        toolbarRef.current &&
+        !toolbarRef.current.contains(event.target as Node)
+      ) {
+        setControlsExpanded(false);
+      }
+    };
+
+    const handleWindowBlur = () => setControlsExpanded(false);
+
+    document.addEventListener("pointerdown", handleOutsideInteraction, true);
+    window.addEventListener("blur", handleWindowBlur);
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handleOutsideInteraction,
+        true
+      );
+      window.removeEventListener("blur", handleWindowBlur);
+    };
+  }, [controlsExpanded]);
 
   useEffect(() => {
     if (!mouseControlEnabled) return;
@@ -258,8 +287,8 @@ const Ipod = () => {
                     const flipIcon = (
                       <svg
                         viewBox="0 0 24 24"
-                        width="17"
-                        height="17"
+                        width="16"
+                        height="16"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.9"
@@ -279,15 +308,17 @@ const Ipod = () => {
 
                     return (
                     <>
-                      <FloatingToolbar>
+                      <FloatingToolbar ref={toolbarRef}>
                         <ToolbarTray
                           $deviceTheme={deviceTheme}
                           $mobileExpanded={controlsExpanded}
+                          $engaged={zoomScale !== 1 || controlsExpanded}
                         >
-                          <ToolbarButton
+                          <ToolbarSegmentButton
                             type="button"
                             $deviceTheme={deviceTheme}
                             $mobileOnly
+                            $edge="left"
                             $active={deviceSide === "back"}
                             aria-label={flipLabel}
                             aria-pressed={deviceSide === "back"}
@@ -295,10 +326,15 @@ const Ipod = () => {
                           >
                             {flipIcon}
                             <ToolbarTooltip>{flipLabel}</ToolbarTooltip>
-                          </ToolbarButton>
-                          <ToolbarButton
+                          </ToolbarSegmentButton>
+                          <ToolbarDivider
+                            $deviceTheme={deviceTheme}
+                            $mobileOnly
+                          />
+                          <ToolbarSegmentButton
                             type="button"
                             $deviceTheme={deviceTheme}
+                            $edge="left"
                             aria-label="Zoom out"
                             disabled={zoomScale <= MIN_ZOOM}
                             onClick={() => {
@@ -310,16 +346,19 @@ const Ipod = () => {
                           >
                             −
                             <ToolbarTooltip>Zoom Out</ToolbarTooltip>
-                          </ToolbarButton>
+                          </ToolbarSegmentButton>
+                          <ToolbarDivider $deviceTheme={deviceTheme} />
                           <ZoomReadout
                             $deviceTheme={deviceTheme}
                             aria-label={`Zoom ${Math.round(zoomScale * 100)}%`}
                           >
                             {Math.round(zoomScale * 100)}%
                           </ZoomReadout>
-                          <ToolbarButton
+                          <ToolbarDivider $deviceTheme={deviceTheme} />
+                          <ToolbarSegmentButton
                             type="button"
                             $deviceTheme={deviceTheme}
+                            $edge="right"
                             aria-label="Zoom in"
                             disabled={zoomScale >= MAX_ZOOM}
                             onClick={() => {
@@ -331,7 +370,7 @@ const Ipod = () => {
                           >
                             +
                             <ToolbarTooltip>Zoom In</ToolbarTooltip>
-                          </ToolbarButton>
+                          </ToolbarSegmentButton>
                         </ToolbarTray>
                         <RightControlColumn>
                           <ToolbarButton
@@ -354,8 +393,8 @@ const Ipod = () => {
                           >
                             <svg
                               viewBox="0 0 24 24"
-                              width="17"
-                              height="17"
+                              width="16"
+                              height="16"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth="1.9"
@@ -375,6 +414,7 @@ const Ipod = () => {
                             type="button"
                             $deviceTheme={deviceTheme}
                             $desktopOnly
+                            $tooltipAlign="right"
                             $active={deviceSide === "back"}
                             aria-label={flipLabel}
                             aria-pressed={deviceSide === "back"}
@@ -402,8 +442,8 @@ const Ipod = () => {
                           >
                             <svg
                               viewBox="0 0 24 24"
-                              width="18"
-                              height="18"
+                              width="16"
+                              height="16"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth="2.2"

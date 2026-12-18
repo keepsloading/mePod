@@ -27,77 +27,81 @@ const getToolbarPalette = (deviceTheme: DeviceThemeName) => {
   switch (deviceTheme) {
     case "black":
       return {
-        trayBg: "linear-gradient(180deg, #2d2f33 0%, #1c1d20 100%)",
-        trayBorder: "#141517",
-        trayHighlight: "rgba(255, 255, 255, 0.08)",
-        btnBg: "linear-gradient(180deg, #3c3e42 0%, #242528 100%)",
-        btnHoverBg: "linear-gradient(180deg, #4b4d52 0%, #2e3034 100%)",
-        btnActiveBg: "linear-gradient(180deg, #202124 0%, #343538 100%)",
-        btnBorder: "#17181a",
-        btnColor: "#f2f4f7",
-        activeBg: "linear-gradient(180deg, #5eb2ff 0%, #1d6ee0 100%)",
-        activeHoverBg: "linear-gradient(180deg, #70beff 0%, #2a7cee 100%)",
+        trayBg: "linear-gradient(180deg, #35373b 0%, #1d1e21 100%)",
+        trayBorder: "#101113",
+        trayHighlight: "rgba(255, 255, 255, 0.12)",
+        divider: "rgba(255, 255, 255, 0.09)",
+        btnBg: "linear-gradient(180deg, #3a3c40 0%, #202124 100%)",
+        btnHoverBg: "linear-gradient(180deg, #484a4f 0%, #2a2c30 100%)",
+        btnActiveBg: "linear-gradient(180deg, #1b1c1e 0%, #2f3135 100%)",
+        segHoverBg: "rgba(255, 255, 255, 0.08)",
+        segActiveBg: "rgba(0, 0, 0, 0.28)",
+        btnBorder: "#121315",
+        btnColor: "#e6e9ee",
+        activeBg: "linear-gradient(180deg, #52a8fa 0%, #2076eb 100%)",
+        activeHoverBg: "linear-gradient(180deg, #64b4ff 0%, #2d82f5 100%)",
         activeBorder: "#1554b0",
         activeColor: "#ffffff",
-        readoutBg: "linear-gradient(180deg, #1b1c1e 0%, #252629 100%)",
-        readoutBorder: "#141517",
-        readoutColor: "#e8ebef",
+        readoutColor: "#d6dbe2",
       };
     case "u2":
       return {
-        trayBg: "linear-gradient(180deg, #2a292c 0%, #18181a 100%)",
-        trayBorder: "#111113",
-        trayHighlight: "rgba(255, 255, 255, 0.08)",
-        btnBg: "linear-gradient(180deg, #363639 0%, #1e1e20 100%)",
-        btnHoverBg: "linear-gradient(180deg, #46464a 0%, #29292c 100%)",
-        btnActiveBg: "linear-gradient(180deg, #19191b 0%, #2d2d30 100%)",
-        btnBorder: "#121214",
-        btnColor: "#ffffff",
+        trayBg: "linear-gradient(180deg, #2d2d30 0%, #171719 100%)",
+        trayBorder: "#0d0d0f",
+        trayHighlight: "rgba(255, 255, 255, 0.11)",
+        divider: "rgba(255, 255, 255, 0.09)",
+        btnBg: "linear-gradient(180deg, #333336 0%, #1a1a1c 100%)",
+        btnHoverBg: "linear-gradient(180deg, #424246 0%, #242427 100%)",
+        btnActiveBg: "linear-gradient(180deg, #151517 0%, #29292c 100%)",
+        segHoverBg: "rgba(255, 255, 255, 0.08)",
+        segActiveBg: "rgba(0, 0, 0, 0.3)",
+        btnBorder: "#0f0f11",
+        btnColor: "#f2f4f7",
         activeBg: "linear-gradient(180deg, #e72b34 0%, #b9171f 100%)",
         activeHoverBg: "linear-gradient(180deg, #f13b43 0%, #ca1d25 100%)",
         activeBorder: "#7a0e13",
         activeColor: "#ffffff",
-        readoutBg: "linear-gradient(180deg, #171719 0%, #222225 100%)",
-        readoutBorder: "#111113",
-        readoutColor: "#ffffff",
+        readoutColor: "#e6e8ec",
       };
     case "mnelia":
       return {
-        trayBg: "linear-gradient(180deg, #8677ce 0%, #b44f82 100%)",
-        trayBorder: "#5f4d98",
-        trayHighlight: "rgba(255, 255, 255, 0.2)",
-        btnBg: "linear-gradient(180deg, #a695e2 0%, #8070cc 100%)",
-        btnHoverBg: "linear-gradient(180deg, #b5a6eb 0%, #8f80da 100%)",
-        btnActiveBg: "linear-gradient(180deg, #6e5dbe 0%, #9282d8 100%)",
-        btnBorder: "#5d4b99",
+        trayBg: "linear-gradient(180deg, #8b7cd3 0%, #b95387 100%)",
+        trayBorder: "#5d4c96",
+        trayHighlight: "rgba(255, 255, 255, 0.28)",
+        divider: "rgba(255, 255, 255, 0.18)",
+        btnBg: "linear-gradient(180deg, #9d8ee0 0%, #7d6dc7 100%)",
+        btnHoverBg: "linear-gradient(180deg, #ab9de8 0%, #8a7ad2 100%)",
+        btnActiveBg: "linear-gradient(180deg, #6b5ab8 0%, #8b7bd2 100%)",
+        segHoverBg: "rgba(255, 255, 255, 0.14)",
+        segActiveBg: "rgba(0, 0, 0, 0.18)",
+        btnBorder: "#5b4995",
         btnColor: "#ffffff",
         activeBg: "linear-gradient(180deg, #f25388 0%, #cb2e64 100%)",
         activeHoverBg: "linear-gradient(180deg, #f76596 0%, #d93b71 100%)",
         activeBorder: "#9c1e4a",
         activeColor: "#ffffff",
-        readoutBg: "linear-gradient(180deg, #6957ae 0%, #7d6cc6 100%)",
-        readoutBorder: "#564493",
         readoutColor: "#ffffff",
       };
     case "silver":
     default:
       return {
-        trayBg: "linear-gradient(180deg, #e4e7ec 0%, #cbd0d7 100%)",
-        trayBorder: "#969da7",
-        trayHighlight: "rgba(255, 255, 255, 0.55)",
-        btnBg: "linear-gradient(180deg, #fbfcfd 0%, #dfe3e8 52%, #c9cfd7 100%)",
+        trayBg: "linear-gradient(180deg, #eceff3 0%, #cfd4dc 100%)",
+        trayBorder: "#9aa1ab",
+        trayHighlight: "rgba(255, 255, 255, 0.85)",
+        divider: "rgba(0, 0, 0, 0.12)",
+        btnBg: "linear-gradient(180deg, #f7f8fa 0%, #dce0e6 52%, #c7cdd6 100%)",
         btnHoverBg:
-          "linear-gradient(180deg, #ffffff 0%, #edf1f5 52%, #d4dae2 100%)",
-        btnActiveBg: "linear-gradient(180deg, #c7cdd5 0%, #e1e5ea 100%)",
-        btnBorder: "#8d95a0",
-        btnColor: "#22252a",
-        activeBg: "linear-gradient(180deg, #62b6ff 0%, #2076eb 100%)",
-        activeHoverBg: "linear-gradient(180deg, #6fc0ff 0%, #2b80f2 100%)",
+          "linear-gradient(180deg, #ffffff 0%, #e9edf2 52%, #d4dae2 100%)",
+        btnActiveBg: "linear-gradient(180deg, #c3c9d2 0%, #dfe3e8 100%)",
+        segHoverBg: "rgba(255, 255, 255, 0.45)",
+        segActiveBg: "rgba(0, 0, 0, 0.08)",
+        btnBorder: "#949ba5",
+        btnColor: "#2b2f36",
+        activeBg: "linear-gradient(180deg, #52a8fa 0%, #2076eb 100%)",
+        activeHoverBg: "linear-gradient(180deg, #64b4ff 0%, #2d82f5 100%)",
         activeBorder: "#1b5ec2",
         activeColor: "#ffffff",
-        readoutBg: "linear-gradient(180deg, #eaedf1 0%, #f8f9fb 100%)",
-        readoutBorder: "#9aa2ad",
-        readoutColor: "#1f2328",
+        readoutColor: "#2b2f36",
       };
   }
 };
@@ -105,61 +109,72 @@ const getToolbarPalette = (deviceTheme: DeviceThemeName) => {
 export const ToolbarTray = styled.div<{
   $deviceTheme: DeviceThemeName;
   $mobileExpanded: boolean;
+  $engaged?: boolean;
 }>`
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 44px;
-  padding: 0 3px;
+  align-items: stretch;
+  height: 40px;
+  padding: 0;
   border-radius: 9999px;
   background: ${({ $deviceTheme }) => getToolbarPalette($deviceTheme).trayBg};
   border: 1px solid
     ${({ $deviceTheme }) => getToolbarPalette($deviceTheme).trayBorder};
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.34),
+    0 1px 5px rgba(0, 0, 0, 0.28),
     inset 0 1px 0
       ${({ $deviceTheme }) => getToolbarPalette($deviceTheme).trayHighlight};
-  max-width: calc(100vw - 74px);
+  max-width: calc(100vw - 68px);
   overflow: visible;
+  opacity: ${({ $engaged }) => ($engaged ? 0.96 : 0.62)};
+  transition: opacity 0.2s ease;
 
-  & > button {
-    width: 36px;
-    height: 36px;
+  &:hover,
+  &:focus-within {
+    opacity: 1;
   }
 
   ${Screen.SM.MediaQuery} {
     display: ${({ $mobileExpanded }) =>
       $mobileExpanded ? "inline-flex" : "none"};
     height: 40px;
-    padding: 0 3px;
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    & > button {
-      width: 32px;
-      height: 32px;
-    }
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    overflow: visible;
+    opacity: 0.92;
   }
+`;
+
+export const ToolbarDivider = styled.span<{
+  $deviceTheme: DeviceThemeName;
+  $mobileOnly?: boolean;
+}>`
+  width: 1px;
+  align-self: stretch;
+  margin: 6px 0;
+  background: ${({ $deviceTheme }) => getToolbarPalette($deviceTheme).divider};
+  flex-shrink: 0;
+
+  ${({ $mobileOnly }) =>
+    $mobileOnly &&
+    `
+    display: none;
+    ${Screen.SM.MediaQuery} {
+      display: block;
+    }
+  `}
 `;
 
 export const ToolbarTooltip = styled.span`
   position: absolute;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 7px);
   left: 50%;
   transform: translateX(-50%) translateY(2px);
-  padding: 3px 7px;
+  padding: 2px 6px;
   border-radius: 4px;
   background: linear-gradient(180deg, #feffff 0%, #d6dce3 100%);
   border: 1px solid #7995a3;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
   color: #111111;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
-    sans-serif;
-  font-size: 11px;
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-size: 10.5px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -175,20 +190,94 @@ export const ToolbarTooltip = styled.span`
   }
 `;
 
-export const ToolbarButton = styled.button<{
+export const ToolbarSegmentButton = styled.button<{
   $deviceTheme: DeviceThemeName;
   $active?: boolean;
-  $desktopOnly?: boolean;
   $mobileOnly?: boolean;
-  $tooltipSide?: "top" | "left";
+  $edge?: "left" | "right";
 }>`
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: ${({ $edge }) =>
+    $edge === "left"
+      ? "9999px 0 0 9999px"
+      : $edge === "right"
+        ? "0 9999px 9999px 0"
+        : "0"};
+  background: ${({ $deviceTheme, $active }) =>
+    $active ? getToolbarPalette($deviceTheme).activeBg : "transparent"};
+  color: ${({ $deviceTheme, $active }) =>
+    $active
+      ? getToolbarPalette($deviceTheme).activeColor
+      : getToolbarPalette($deviceTheme).btnColor};
+  font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.12s ease,
+    opacity 0.12s ease;
+
+  &:hover:not(:disabled) {
+    background: ${({ $deviceTheme, $active }) =>
+      $active
+        ? getToolbarPalette($deviceTheme).activeHoverBg
+        : getToolbarPalette($deviceTheme).segHoverBg};
+  }
+
+  &:hover:not(:disabled) ${ToolbarTooltip},
+  &:focus-visible ${ToolbarTooltip} {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  &:active:not(:disabled) {
+    background: ${({ $deviceTheme, $active }) =>
+      $active
+        ? getToolbarPalette($deviceTheme).activeBg
+        : getToolbarPalette($deviceTheme).segActiveBg};
+  }
+
+  &:disabled {
+    opacity: 0.34;
+    cursor: not-allowed;
+  }
+
+  ${({ $mobileOnly }) =>
+    $mobileOnly &&
+    `
+    display: none;
+    ${Screen.SM.MediaQuery} {
+      display: inline-flex;
+    }
+  `}
+`;
+
+export const ToolbarButton = styled.button<{
+  $deviceTheme: DeviceThemeName;
+  $active?: boolean;
+  $desktopOnly?: boolean;
+  $mobileOnly?: boolean;
+  $tooltipSide?: "top" | "left";
+  $tooltipAlign?: "center" | "right";
+}>`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: 9999px;
   border: 1px solid
@@ -202,51 +291,52 @@ export const ToolbarButton = styled.button<{
       : getToolbarPalette($deviceTheme).btnBg};
   box-shadow: ${({ $deviceTheme, $active }) =>
     $active
-      ? "0 1px 3px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35)"
-      : `0 1px 3px rgba(0, 0, 0, 0.22), inset 0 1px 0 ${getToolbarPalette($deviceTheme).trayHighlight}`};
+      ? "0 1px 4px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35)"
+      : `0 1px 5px rgba(0, 0, 0, 0.28), inset 0 1px 0 ${getToolbarPalette($deviceTheme).trayHighlight}`};
   color: ${({ $deviceTheme, $active }) =>
     $active
       ? getToolbarPalette($deviceTheme).activeColor
       : getToolbarPalette($deviceTheme).btnColor};
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  opacity: ${({ $active }) => ($active ? 0.98 : 0.62)};
   transition:
-    opacity 0.12s ease,
+    opacity 0.2s ease,
     box-shadow 0.12s ease,
     background 0.12s ease;
 
-  ${({ $tooltipSide }) =>
-    $tooltipSide === "left" &&
-    `
-    & ${ToolbarTooltip} {
-      bottom: auto;
-      left: auto;
-      right: calc(100% + 10px);
-      top: 50%;
-      transform: translateY(-50%) translateX(2px);
-    }
-
-    &:hover:not(:disabled) ${ToolbarTooltip},
-    &:focus-visible ${ToolbarTooltip} {
-      opacity: 1;
-      transform: translateY(-50%) translateX(0);
-    }
-  `}
-
   &:hover:not(:disabled) {
+    opacity: 1;
     background: ${({ $deviceTheme, $active }) =>
       $active
         ? getToolbarPalette($deviceTheme).activeHoverBg
         : getToolbarPalette($deviceTheme).btnHoverBg};
   }
 
-  ${({ $tooltipSide }) =>
-    $tooltipSide !== "left" &&
-    `
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  ${({ $tooltipAlign }) =>
+    $tooltipAlign === "right"
+      ? `
+    & ${ToolbarTooltip} {
+      left: auto;
+      right: 0;
+      transform: translateY(2px);
+    }
+
+    &:hover:not(:disabled) ${ToolbarTooltip},
+    &:focus-visible ${ToolbarTooltip} {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  `
+      : `
     &:hover:not(:disabled) ${ToolbarTooltip},
     &:focus-visible ${ToolbarTooltip} {
       opacity: 1;
@@ -265,12 +355,6 @@ export const ToolbarButton = styled.button<{
   &:disabled {
     opacity: 0.38;
     cursor: not-allowed;
-  }
-
-  ${Screen.SM.MediaQuery} {
-    width: 40px;
-    height: 40px;
-    font-size: 17px;
   }
 
   ${({ $desktopOnly }) =>
@@ -293,10 +377,6 @@ export const ToolbarButton = styled.button<{
 
 export const ChevronToggleButton = styled(ToolbarButton)`
   display: none;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0
-      ${({ $deviceTheme }) => getToolbarPalette($deviceTheme).trayHighlight};
 
   ${Screen.SM.MediaQuery} {
     display: inline-flex;
@@ -305,6 +385,7 @@ export const ChevronToggleButton = styled(ToolbarButton)`
     min-width: 40px;
     min-height: 40px;
     flex-shrink: 0;
+    opacity: ${({ $active }) => ($active ? 0.98 : 0.86)};
   }
 `;
 
@@ -313,31 +394,20 @@ export const ZoomReadout = styled.span<{ $deviceTheme: DeviceThemeName }>`
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  height: 36px;
-  min-width: 50px;
-  padding: 0 9px;
-  border-radius: 9999px;
-  border: 1px solid
-    ${({ $deviceTheme }) => getToolbarPalette($deviceTheme).readoutBorder};
-  background: ${({ $deviceTheme }) =>
-    getToolbarPalette($deviceTheme).readoutBg};
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+  height: 100%;
+  width: 50px;
+  padding: 0;
+  text-align: center;
   color: ${({ $deviceTheme }) => getToolbarPalette($deviceTheme).readoutColor};
   font-family: "Helvetica Neue", Helvetica, Arial, -apple-system,
     BlinkMacSystemFont, sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
-
-  ${Screen.SM.MediaQuery} {
-    height: 32px;
-    min-width: 46px;
-    font-size: 12px;
-  }
 `;
 
 const getScrollbarPalette = (deviceTheme: DeviceThemeName) => {
