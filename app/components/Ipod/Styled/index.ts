@@ -699,7 +699,10 @@ export const BackShell = styled(BaseShell)<{
   }
 `;
 
-const BaseSideEdge = styled.div<{ $deviceTheme: DeviceThemeName }>`
+const BaseSideEdge = styled.div<{
+  $deviceTheme: DeviceThemeName;
+  $rounded?: boolean;
+}>`
   position: absolute;
   pointer-events: none;
   backface-visibility: visible;
@@ -749,8 +752,8 @@ export const SideEdgeLeft = styled(BaseSideEdge)`
     inset 0 -6px 10px rgba(0, 0, 0, 0.25);
 
   ${Screen.SM.MediaQuery} {
-    top: 0;
-    bottom: 0;
+    top: ${({ $rounded }) => ($rounded ? "29px" : "0")};
+    bottom: ${({ $rounded }) => ($rounded ? "29px" : "0")};
     left: -16px;
     width: 32px;
   }
@@ -770,8 +773,8 @@ export const SideEdgeRight = styled(BaseSideEdge)`
     inset 0 -6px 10px rgba(0, 0, 0, 0.25);
 
   ${Screen.SM.MediaQuery} {
-    top: 0;
-    bottom: 0;
+    top: ${({ $rounded }) => ($rounded ? "29px" : "0")};
+    bottom: ${({ $rounded }) => ($rounded ? "29px" : "0")};
     right: -16px;
     width: 32px;
   }
@@ -792,8 +795,8 @@ export const SideEdgeTop = styled(BaseSideEdge)`
     getSideEdgeGradient($deviceTheme, "horizontal")};
 
   ${Screen.SM.MediaQuery} {
-    left: 0;
-    right: 0;
+    left: ${({ $rounded }) => ($rounded ? "29px" : "0")};
+    right: ${({ $rounded }) => ($rounded ? "29px" : "0")};
     top: -16px;
     height: 32px;
   }
@@ -813,8 +816,8 @@ export const SideEdgeBottom = styled(BaseSideEdge)`
     getSideEdgeGradient($deviceTheme, "horizontal")};
 
   ${Screen.SM.MediaQuery} {
-    left: 0;
-    right: 0;
+    left: ${({ $rounded }) => ($rounded ? "29px" : "0")};
+    right: ${({ $rounded }) => ($rounded ? "29px" : "0")};
     bottom: -16px;
     height: 32px;
   }

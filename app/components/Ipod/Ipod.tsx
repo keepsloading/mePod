@@ -523,13 +523,25 @@ const Ipod = () => {
                                   $rounded={zoomScale !== 1}
                                 />
                               ))}
-                              <SideEdgeLeft $deviceTheme={deviceTheme} />
-                              <SideEdgeRight $deviceTheme={deviceTheme} />
-                              <SideEdgeTop $deviceTheme={deviceTheme}>
+                              <SideEdgeLeft
+                                $deviceTheme={deviceTheme}
+                                $rounded={zoomScale !== 1}
+                              />
+                              <SideEdgeRight
+                                $deviceTheme={deviceTheme}
+                                $rounded={zoomScale !== 1}
+                              />
+                              <SideEdgeTop
+                                $deviceTheme={deviceTheme}
+                                $rounded={zoomScale !== 1}
+                              >
                                 <HoldSwitch />
                                 <HeadphoneJack />
                               </SideEdgeTop>
-                              <SideEdgeBottom $deviceTheme={deviceTheme}>
+                              <SideEdgeBottom
+                                $deviceTheme={deviceTheme}
+                                $rounded={zoomScale !== 1}
+                              >
                                 <DockSlot />
                               </SideEdgeBottom>
                             </>
