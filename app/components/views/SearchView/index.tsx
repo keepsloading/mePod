@@ -44,6 +44,7 @@ const SearchViewComponent = () => {
 
   const { showKeyboard } = useKeyboardInput({
     viewId: "search",
+    initialValue: searchTerm,
     onChange: (value) => setSearchTerm(value),
     onEnterPress: handleEnterPress,
   });

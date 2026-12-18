@@ -141,6 +141,7 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isInputFocused, setIsInputFocused] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
+  const hasNavigatedSuggestionsRef = useRef(false);
   const lastEnterSoundAtRef = useRef(0);
   const lastSubmitAtRef = useRef(0);
   const isSearchKeyboard = viewOptions.targetViewId === "search";
@@ -209,14 +210,6 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
   const listOptions: SelectableListOption[] = useMemo(() => {
     if (!isSearchKeyboard || !suggestions.length) return [];
     return [
-      {
-        type: "action" as const,
-        label: text,
-        onSelect: () => {
-          triggerEnterSound();
-          submitValue(text);
-        },
-      },
       ...suggestions.map((suggestion) => ({
         type: "action" as const,
         label: suggestion,
@@ -225,6 +218,14 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
           submitValue(suggestion);
         },
       })),
+      {
+        type: "action" as const,
+        label: text,
+        onSelect: () => {
+          triggerEnterSound();
+          submitValue(text);
+        },
+      },
     ];
   }, [isSearchKeyboard, submitValue, suggestions, text, triggerEnterSound]);
 
@@ -233,19 +234,36 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
     listOptions
   );
 
+  // Automatically highlight the top search suggestion when suggestions appear
+  useEffect(() => {
+    if (isSearchKeyboard && suggestions.length > 0) {
+      setScrollIndex(0);
+    }
+  }, [isSearchKeyboard, setScrollIndex, suggestions]);
+
   const activeSuggestionIdx =
-    isSearchKeyboard && suggestions.length > 0 && scrollIndex > 0
-      ? scrollIndex - 1
+    isSearchKeyboard &&
+    suggestions.length > 0 &&
+    scrollIndex >= 0 &&
+    scrollIndex < suggestions.length
+      ? scrollIndex
       : -1;
 
+  const isInputCursorSelected =
+    !isSearchKeyboard ||
+    suggestions.length === 0 ||
+    scrollIndex >= suggestions.length;
+
   useEffect(() => {
-    if (activeSuggestionIdx >= 0) {
-      inputRef.current?.blur();
+    if (isSearchKeyboard && suggestions.length > 0 && isInputCursorSelected) {
+      hasNavigatedSuggestionsRef.current = false;
+      inputRef.current?.focus({ preventScroll: true });
     }
-  }, [activeSuggestionIdx]);
+  }, [isInputCursorSelected, isSearchKeyboard, suggestions.length]);
 
   const updateText = useCallback(
     (value: string) => {
+      hasNavigatedSuggestionsRef.current = false;
       setText(value);
       setScrollIndex(0);
       viewOptions.onChange?.(value);
@@ -255,7 +273,9 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
 
   const submitText = useCallback(() => {
     const highlighted =
-      activeSuggestionIdx >= 0 ? suggestions[activeSuggestionIdx] : undefined;
+      hasNavigatedSuggestionsRef.current && activeSuggestionIdx >= 0
+        ? suggestions[activeSuggestionIdx]
+        : undefined;
     submitValue(highlighted);
   }, [activeSuggestionIdx, submitValue, suggestions]);
 
@@ -315,11 +335,14 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
             name={`ipod-keyboard-input-${viewOptions.id}`}
             type="search"
             value={text}
-            $focusedMode={activeSuggestionIdx === -1 && isInputFocused}
+            $focusedMode={isInputCursorSelected && isInputFocused}
             onChange={handleNativeChange}
             onFocus={() => {
               setIsInputFocused(true);
-              setScrollIndex(0);
+              hasNavigatedSuggestionsRef.current = false;
+              if (suggestions.length > 0) {
+                setScrollIndex(suggestions.length);
+              }
             }}
             onBlur={() => {
               setIsInputFocused(false);
@@ -334,15 +357,15 @@ const KeyboardInput = ({ viewStack, index, isHidden }: Props) => {
                 e.preventDefault();
                 e.stopPropagation();
                 triggerClickSound();
-                const next =
-                  scrollIndex < suggestions.length ? scrollIndex + 1 : 0;
+                hasNavigatedSuggestionsRef.current = true;
+                const next = Math.min(scrollIndex + 1, suggestions.length);
                 setScrollIndex(next);
               } else if (e.key === "ArrowUp" && suggestions.length > 0) {
                 e.preventDefault();
                 e.stopPropagation();
                 triggerClickSound();
-                const prev =
-                  scrollIndex > 0 ? scrollIndex - 1 : suggestions.length;
+                hasNavigatedSuggestionsRef.current = true;
+                const prev = Math.max(scrollIndex - 1, 0);
                 setScrollIndex(prev);
               }
             }}
