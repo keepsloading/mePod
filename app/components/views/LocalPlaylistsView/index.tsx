@@ -28,6 +28,11 @@ const LocalPlaylistsViewComponent = () => {
           viewId: "songs",
           props: { songs: playlist.songs },
           headerTitle: playlist.name,
+          isPlaying: Boolean(
+            nowPlayingItem &&
+              (nowPlayingItem.playlistName === playlist.name ||
+                playlist.songs.some((s) => s.id === nowPlayingItem.id))
+          ),
           imageUrl: Utils.getArtwork(50, playlist.artworkUrl),
           longPressOptions: [
             {

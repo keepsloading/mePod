@@ -5,7 +5,7 @@ import { SelectableListOption } from "@/components/SelectableList";
 import SelectableListView from "@/components/SelectableListView";
 import { SplitScreenPreview } from "@/components/previews";
 import { defineView } from "@/components/views/defineView";
-import { useSettings } from "@/hooks";
+import { useAudioPlayer, useSettings } from "@/hooks";
 import * as Utils from "@/utils";
 import { useFetchPlaylists } from "@/hooks/utils/useDataFetcher";
 
@@ -16,6 +16,7 @@ interface Props {
 
 const PlaylistsViewComponent = ({ playlists, inLibrary = true }: Props) => {
   const { isAuthorized, isOffline } = useSettings();
+  const { nowPlayingItem } = useAudioPlayer();
   const {
     data: fetchedPlaylists,
     fetchNextPage,
@@ -38,10 +39,15 @@ const PlaylistsViewComponent = ({ playlists, inLibrary = true }: Props) => {
         imageUrl: Utils.getArtwork(100, playlist.artwork?.url),
         viewId: "playlist",
         headerTitle: playlist.name,
+        isPlaying: Boolean(
+          nowPlayingItem &&
+            (nowPlayingItem.playlistName === playlist.name ||
+              playlist.songs?.some((s) => s.id === nowPlayingItem.id))
+        ),
         props: { id: playlist.id, inLibrary },
       })) ?? []
     );
-  }, [fetchedPlaylists?.pages, inLibrary, playlists]);
+  }, [fetchedPlaylists?.pages, inLibrary, nowPlayingItem, playlists]);
 
   const isLoading = !options.length && isQueryLoading;
 

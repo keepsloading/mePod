@@ -27,6 +27,7 @@ type SharedOptionProps = {
   type?: SelectableListOptionType;
   label: React.ReactNode;
   isSelected?: boolean;
+  isPlaying?: boolean;
   sublabel?: string;
   preview?: SplitScreenPreview;
   imageUrl?: string;

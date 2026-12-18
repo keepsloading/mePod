@@ -88,7 +88,7 @@ const SelectableListItem = ({ option, isActive }: Props) => {
     return songId === nowPlayingItemId;
   }, [option, nowPlayingItemId]);
 
-  const isPlaying = isPlayingSong && isPlayerPlaying;
+  const isPlaying = (isPlayingSong || Boolean(option.isPlaying)) && isPlayerPlaying;
 
   return (
     <Container $isActive={isActive}>

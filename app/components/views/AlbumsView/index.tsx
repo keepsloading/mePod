@@ -5,7 +5,7 @@ import { SelectableListOption } from "@/components/SelectableList";
 import SelectableListView from "@/components/SelectableListView";
 import { SplitScreenPreview } from "@/components/previews";
 import { defineView } from "@/components/views/defineView";
-import { useSettings } from "@/hooks";
+import { useAudioPlayer, useSettings } from "@/hooks";
 import * as Utils from "@/utils";
 import { useFetchAlbums } from "@/hooks/utils/useDataFetcher";
 
@@ -16,6 +16,7 @@ interface Props {
 
 const AlbumsViewComponent = ({ albums, inLibrary = true }: Props) => {
   const { isAuthorized, isOffline } = useSettings();
+  const { nowPlayingItem } = useAudioPlayer();
 
   const {
     data: fetchedAlbums,
@@ -39,10 +40,15 @@ const AlbumsViewComponent = ({ albums, inLibrary = true }: Props) => {
         subLabel: album.artistName,
         image: { url: Utils.getArtwork(300, album.artwork?.url) ?? "" },
         viewId: "album",
+        isPlaying: Boolean(
+          nowPlayingItem &&
+            (nowPlayingItem.albumName === album.name ||
+              album.songs?.some((s) => s.id === nowPlayingItem.id))
+        ),
         props: { id: album.id ?? "", inLibrary },
       })) ?? []
     );
-  }, [albums, fetchedAlbums, inLibrary]);
+  }, [albums, fetchedAlbums, inLibrary, nowPlayingItem]);
 
   const handleNearEndOfList = useCallback(() => {
     if (!albums && hasNextPage && !isFetchingNextPage) {

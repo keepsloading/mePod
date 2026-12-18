@@ -62,6 +62,7 @@ const HomeViewComponent = () => {
         type: "view",
         label: nowPlayingLabel,
         viewId: "nowPlaying",
+        isPlaying: true,
         preview: SplitScreenPreview.NowPlaying,
       }),
     ],
