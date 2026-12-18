@@ -12,6 +12,7 @@ import { useEventListener, useHapticFeedback } from "@/hooks";
 import { useSettings, VOLUME_KEY, ShuffleMode, RepeatMode } from "..";
 import { IpodEvent } from "@/utils/events";
 import { fetchYoutubeMusic } from "@/hooks/youtubeMusic/useYoutubeMusic";
+import { resolveLocalSongUrls } from "@/hooks/utils/useLocalMusic";
 import {
   clearPlaybackMemory,
   PersistedPlaybackState,
@@ -118,6 +119,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
   const hasHydratedMemoryRef = useRef(false);
   const pendingRestoreRef = useRef(false);
   const lastSavedMemoryAtRef = useRef(0);
+  const restoredLocalTimeRef = useRef<number | null>(null);
   const youtubeQueue = useRef<MediaApi.Song[]>([]);
   const youtubeQueuePosition = useRef(0);
   const youtubeStartedAt = useRef<number | undefined>(undefined);
@@ -201,6 +203,7 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       if (!song) return;
       hasHydratedMemoryRef.current = true;
       pendingRestoreRef.current = false;
+      restoredLocalTimeRef.current = null;
       setRestoredIframeConfig(null);
       userPausedAtRef.current = 0;
       isPlayingAdRef.current = false;
@@ -951,11 +954,64 @@ export const AudioPlayerProvider = ({ children }: Props) => {
     let cancelled = false;
     let userStartedPlayback = false;
 
+    const preloadLocalAudio = (song: MediaApi.Song, cur: number) => {
+      if (!isLocalSong(song) || !song.url || !localAudioRef.current) return;
+      const audio = localAudioRef.current;
+      if (audio.src !== song.url) {
+        audio.src = song.url;
+      }
+      audio.volume = volumeRef.current;
+      restoredLocalTimeRef.current = cur;
+      if (audio.readyState >= 1) {
+        audio.currentTime = cur;
+      }
+    };
+
+    const hydrateLocalQueue = (
+      savedQueue: MediaApi.Song[],
+      safePos: number,
+      cur: number,
+      parsed: PersistedPlaybackState,
+      fullQueueOnly: boolean
+    ) => {
+      void resolveLocalSongUrls().then((urlMap) => {
+        if (cancelled || userStartedPlayback || isPlayingRef.current) return;
+        const hydrated = savedQueue
+          .map((song) => {
+            if (!isLocalSong(song)) return song;
+            const freshUrl = urlMap.get(song.id);
+            return freshUrl ? { ...song, url: freshUrl } : null;
+          })
+          .filter((s): s is MediaApi.Song => Boolean(s));
+        if (hydrated.length === 0) return;
+
+        const targetId = savedQueue[safePos]?.id;
+        const nextPos = targetId
+          ? Math.max(
+              0,
+              hydrated.findIndex((s) => s.id === targetId)
+            )
+          : Math.min(safePos, hydrated.length - 1);
+        const nextSong = hydrated[nextPos];
+        if (!nextSong) return;
+
+        syncQueueState(hydrated, nextPos);
+        if (!fullQueueOnly || nowPlayingIdRef.current === nextSong.id) {
+          setNowPlayingItem({
+            ...nextSong,
+            playlistName: parsed.playlistName,
+            playlistArtworkUrl: parsed.playlistArtworkUrl,
+          });
+          preloadLocalAudio(nextSong, cur);
+        }
+      });
+    };
+
     const applyRestoredState = (
       parsed: PersistedPlaybackState,
       fullQueueOnly: boolean
     ) => {
-      const savedQueue = parsed.queue.filter((song) => song && !isLocalSong(song));
+      const savedQueue = parsed.queue.filter(Boolean);
       if (savedQueue.length === 0) return;
       const safePos = Math.min(
         Math.max(parsed.queuePosition, 0),
@@ -964,23 +1020,32 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       const restoredSong = savedQueue[safePos];
       if (!restoredSong) return;
 
-      if (fullQueueOnly) {
-        syncQueueState(savedQueue, safePos);
-        return;
-      }
-
       const dur =
         typeof restoredSong.duration === "number" && restoredSong.duration > 0
           ? restoredSong.duration
           : 0;
       const cur = dur > 0 ? Math.min(parsed.currentTime, dur) : parsed.currentTime;
+      const hasLocal = savedQueue.some((s) => isLocalSong(s));
+
+      if (fullQueueOnly) {
+        if (hasLocal) {
+          hydrateLocalQueue(savedQueue, safePos, cur, parsed, true);
+        } else {
+          syncQueueState(savedQueue, safePos);
+        }
+        return;
+      }
 
       pendingRestoreRef.current = true;
       syncQueueState(savedQueue, safePos);
-      setRestoredIframeConfig({
-        songId: restoredSong.id,
-        startTime: Math.floor(cur),
-      });
+      if (isLocalSong(restoredSong)) {
+        setRestoredIframeConfig(null);
+      } else {
+        setRestoredIframeConfig({
+          songId: restoredSong.id,
+          startTime: Math.floor(cur),
+        });
+      }
       setNowPlayingItem({
         ...restoredSong,
         playlistName: parsed.playlistName,
@@ -996,6 +1061,10 @@ export const AudioPlayerProvider = ({ children }: Props) => {
           dur > 0 ? Math.max(Math.round(dur) - Math.floor(cur), 0) : 0,
         percent: dur > 0 ? (cur / dur) * 100 : 0,
       });
+
+      if (hasLocal) {
+        hydrateLocalQueue(savedQueue, safePos, cur, parsed, false);
+      }
     };
 
     const syncSnapshot = readPlaybackSnapshotSync();
@@ -1030,29 +1099,23 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       pendingRestoreRef.current = false;
     }
     if (!nowPlayingItem) return;
-    if (isLocalSong(nowPlayingItem)) {
+    const activeQueue = youtubeQueue.current.filter(Boolean);
+    if (activeQueue.length === 0) {
       void clearPlaybackMemory();
       return;
     }
-    const nonLocalQueue = youtubeQueue.current.filter(
-      (song) => song && !isLocalSong(song)
-    );
-    if (nonLocalQueue.length === 0) {
-      void clearPlaybackMemory();
-      return;
-    }
-    const currentInFiltered = nonLocalQueue.findIndex(
+    const currentIndex = activeQueue.findIndex(
       (song) => song.id === nowPlayingItem.id
     );
     const safePos =
-      currentInFiltered >= 0
-        ? currentInFiltered
+      currentIndex >= 0
+        ? currentIndex
         : Math.min(
             Math.max(youtubeQueuePosition.current, 0),
-            nonLocalQueue.length - 1
+            activeQueue.length - 1
           );
     void writePlaybackMemory({
-      queue: nonLocalQueue,
+      queue: activeQueue,
       queuePosition: safePos,
       currentTime: currentTimeRef.current,
       playlistName: nowPlayingItem.playlistName,
@@ -1136,6 +1199,13 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         onLoadedMetadata={(e) => {
           if (!nowPlayingIsLocalRef.current) return;
           const audio = e.currentTarget;
+          if (restoredLocalTimeRef.current !== null) {
+            const target = restoredLocalTimeRef.current;
+            restoredLocalTimeRef.current = null;
+            if (Number.isFinite(target) && target > 0) {
+              audio.currentTime = target;
+            }
+          }
           const dur =
             Number.isFinite(audio.duration) && audio.duration > 0
               ? audio.duration

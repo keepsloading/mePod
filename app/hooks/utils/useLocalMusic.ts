@@ -84,6 +84,20 @@ const readAllTracksFromDb = async (): Promise<StoredLocalTrack[]> => {
   });
 };
 
+/** Resolve fresh blob object URLs for all stored local tracks by track ID. */
+export const resolveLocalSongUrls = async (): Promise<Map<string, string>> => {
+  try {
+    const rows = await readAllTracksFromDb();
+    const map = new Map<string, string>();
+    for (const row of rows) {
+      map.set(row.id, getObjectUrl(row.id, row.fileBlob));
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+};
+
 const putTracksInDb = async (tracks: StoredLocalTrack[]): Promise<void> => {
   const db = await openLocalMusicDb();
   return new Promise((resolve, reject) => {

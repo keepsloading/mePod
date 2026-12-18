@@ -14,16 +14,21 @@ export interface PersistedPlaybackState {
   updatedAt: number;
 }
 
-const compactSong = (song: MediaApi.Song): MediaApi.Song => ({
-  id: song.id,
-  name: song.name,
-  artistName: song.artistName,
-  albumName: song.albumName,
-  duration: song.duration,
-  trackNumber: song.trackNumber,
-  artwork: song.artwork,
-  url: song.url,
-});
+const compactSong = (song: MediaApi.Song): MediaApi.Song => {
+  const local = Boolean(song.isLocal || song.url?.startsWith("blob:"));
+  return {
+    id: song.id,
+    name: song.name,
+    artistName: song.artistName,
+    albumName: song.albumName,
+    duration: song.duration,
+    trackNumber: song.trackNumber,
+    artwork: song.artwork,
+    // Never persist ephemeral blob: URLs; they are re-created from IndexedDB on reload.
+    url: local ? "" : song.url,
+    ...(local ? { isLocal: true } : {}),
+  };
+};
 
 const openPlaybackDb = (): Promise<IDBDatabase | null> => {
   if (typeof window === "undefined" || !("indexedDB" in window)) {
@@ -50,9 +55,7 @@ const normalizeState = (
   raw: Partial<PersistedPlaybackState> | null | undefined
 ): PersistedPlaybackState | null => {
   if (!raw || !Array.isArray(raw.queue) || raw.queue.length === 0) return null;
-  const queue = raw.queue.filter(
-    (song) => song && !song.isLocal && !song.url?.startsWith("blob:")
-  );
+  const queue = raw.queue.filter(Boolean);
   if (queue.length === 0) return null;
   const rawPos = typeof raw.queuePosition === "number" ? raw.queuePosition : 0;
   const queuePosition = Math.min(Math.max(rawPos, 0), queue.length - 1);
@@ -113,9 +116,7 @@ export const writePlaybackMemory = async (
   state: Omit<PersistedPlaybackState, "updatedAt">
 ): Promise<void> => {
   if (typeof window === "undefined") return;
-  const compactQueue = state.queue
-    .filter((song) => song && !song.isLocal && !song.url?.startsWith("blob:"))
-    .map(compactSong);
+  const compactQueue = state.queue.filter(Boolean).map(compactSong);
   if (compactQueue.length === 0) return;
 
   const safePos = Math.min(
