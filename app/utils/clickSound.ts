@@ -4,7 +4,8 @@ let pressBuffer: AudioBuffer | null = null;
 let bufferLoadPromise: Promise<void> | null = null;
 let htmlAudioFallback: HTMLAudioElement | null = null;
 let noiseBuffer: AudioBuffer | null = null;
-let lastTickTime = 0;
+let lastTickMs = -Infinity;
+let unlockListenersAttached = false;
 
 export type ClickSoundKind = "tick" | "press";
 
@@ -53,11 +54,6 @@ const loadClickBuffer = async (): Promise<void> => {
   await bufferLoadPromise;
 };
 
-export const preloadClickSound = (): void => {
-  if (typeof window === "undefined") return;
-  void loadClickBuffer();
-};
-
 export const unlockClickAudio = (): void => {
   if (typeof window === "undefined") return;
   const ctx = getAudioContext();
@@ -65,6 +61,29 @@ export const unlockClickAudio = (): void => {
     void ctx.resume();
   }
   void loadClickBuffer();
+};
+
+export const preloadClickSound = (): void => {
+  if (typeof window === "undefined") return;
+  void loadClickBuffer();
+  if (!unlockListenersAttached) {
+    unlockListenersAttached = true;
+    const events = ["pointerup", "touchend", "click", "keydown"] as const;
+    const handleUnlock = () => {
+      unlockClickAudio();
+      if (audioContext?.state === "running") {
+        for (const ev of events) {
+          window.removeEventListener(ev, handleUnlock, true);
+        }
+      }
+    };
+    for (const ev of events) {
+      window.addEventListener(ev, handleUnlock, {
+        capture: true,
+        passive: true,
+      });
+    }
+  }
 };
 
 const playSynthClick = (ctx: AudioContext, kind: ClickSoundKind): void => {
@@ -97,10 +116,11 @@ export const playClickSound = (kind: ClickSoundKind = "tick"): void => {
       void ctx.resume();
     }
 
-    const now = ctx.currentTime;
+    const nowMs =
+      typeof performance !== "undefined" ? performance.now() : Date.now();
     if (kind === "tick") {
-      if (now - lastTickTime < 0.016) return;
-      lastTickTime = now;
+      if (nowMs - lastTickMs < 16) return;
+      lastTickMs = nowMs;
     }
 
     const buffer = kind === "press" ? (pressBuffer ?? clickBuffer) : clickBuffer;
