@@ -5,7 +5,15 @@ import { APP_URL } from "@/utils/constants/api";
 import { DeviceThemeName } from "@/utils/themes";
 import pkg from "../../../package.json";
 
-const MODEL_NUMBER = `V${pkg.version.split(/[+-]/)[0].replace(/\./g, "")}`;
+const formatModelNumber = (version: string): string => {
+  const [base, suffix = ""] = version.split(/[+-]/);
+  const core = base.replace(/\./g, "");
+  const fixMatch = suffix.match(/fix\.(\d+)/i);
+  const fixNum = fixMatch ? fixMatch[1] : "0";
+  return `V${core}-f${fixNum}`;
+};
+
+const MODEL_NUMBER = formatModelNumber(pkg.version);
 
 interface BackplatePalette {
   etchColor: string;
