@@ -21,7 +21,8 @@ interface UseOptionSelectOptions {
  */
 const useOptionSelect = ({ id, options, index }: UseOptionSelectOptions) => {
   const { triggerHaptics } = useHapticFeedback();
-  const { showView, showPopup, showActionSheet, viewStack } = useViewContext();
+  const { showView, hideView, showPopup, showActionSheet, viewStack } =
+    useViewContext();
   const { play, nowPlayingItem } = useAudioPlayer();
 
   const indexRef = useRef(index);
@@ -50,7 +51,12 @@ const useOptionSelect = ({ id, options, index }: UseOptionSelectOptions) => {
 
         const isSameSong = nowPlayingItem && songId === nowPlayingItem.id;
 
-        if (isSameSong && id !== "coverFlow") {
+        if (id === "upNext") {
+          if (!isSameSong) {
+            await play(option.queueOptions);
+          }
+          hideView();
+        } else if (isSameSong && id !== "coverFlow") {
           showView("nowPlaying");
         } else if (!isSameSong) {
           await play(option.queueOptions);
@@ -83,7 +89,7 @@ const useOptionSelect = ({ id, options, index }: UseOptionSelectOptions) => {
         });
         break;
     }
-  }, [isActive, triggerHaptics, nowPlayingItem, id, showView, showPopup, showActionSheet, play]);
+  }, [isActive, triggerHaptics, nowPlayingItem, id, hideView, showView, showPopup, showActionSheet, play]);
 
   const handleCenterLongClick = useCallback(async () => {
     const option = optionsRef.current[indexRef.current];

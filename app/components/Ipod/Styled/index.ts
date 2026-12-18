@@ -309,12 +309,14 @@ export const ToolbarButton = styled.button<{
     box-shadow 0.12s ease,
     background 0.12s ease;
 
-  &:hover:not(:disabled) {
-    opacity: 1;
-    background: ${({ $deviceTheme, $active }) =>
-      $active
-        ? getToolbarPalette($deviceTheme).activeHoverBg
-        : getToolbarPalette($deviceTheme).btnHoverBg};
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      opacity: 1;
+      background: ${({ $deviceTheme, $active }) =>
+        $active
+          ? getToolbarPalette($deviceTheme).activeHoverBg
+          : getToolbarPalette($deviceTheme).btnHoverBg};
+    }
   }
 
   &:focus-visible {
@@ -330,14 +332,26 @@ export const ToolbarButton = styled.button<{
       transform: translateY(2px);
     }
 
-    &:hover:not(:disabled) ${ToolbarTooltip},
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) ${ToolbarTooltip} {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     &:focus-visible ${ToolbarTooltip} {
       opacity: 1;
       transform: translateY(0);
     }
   `
       : `
-    &:hover:not(:disabled) ${ToolbarTooltip},
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) ${ToolbarTooltip} {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
     &:focus-visible ${ToolbarTooltip} {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
