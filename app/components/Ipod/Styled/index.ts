@@ -8,7 +8,7 @@ export const FloatingToolbar = styled.div`
   right: max(env(safe-area-inset-right), 14px);
   z-index: 50;
   display: inline-flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
   max-width: calc(100vw - 24px);
   touch-action: manipulation;
@@ -302,6 +302,9 @@ export const ChevronToggleButton = styled(ToolbarButton)`
     display: inline-flex;
     width: 40px;
     height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    flex-shrink: 0;
   }
 `;
 

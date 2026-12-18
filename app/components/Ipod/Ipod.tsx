@@ -412,9 +412,9 @@ const Ipod = () => {
                               aria-hidden="true"
                             >
                               {controlsExpanded ? (
-                                <path d="M9 6l6 6-6 6" />
+                                <path d="M9.5 6.5L15 12l-5.5 5.5" />
                               ) : (
-                                <path d="M15 6l-6 6 6 6" />
+                                <path d="M14.5 6.5L9 12l5.5 5.5" />
                               )}
                             </svg>
                             <ToolbarTooltip>
