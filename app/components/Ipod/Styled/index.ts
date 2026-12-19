@@ -566,6 +566,15 @@ export const ShellFlipWrapper = styled.div`
   margin: auto;
   perspective: 1400px;
   animation: descend 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-box-reflect: below
+    0px -webkit-gradient(
+      linear,
+      left top,
+      left bottom,
+      from(transparent),
+      color-stop(50%, transparent),
+      to(rgba(250, 250, 250, 0.3))
+    );
 
   ${Screen.SM.MediaQuery} {
     animation: none;
@@ -575,6 +584,7 @@ export const ShellFlipWrapper = styled.div`
     min-height: 100dvh;
     max-height: unset;
     perspective: 2200px;
+    -webkit-box-reflect: unset;
   }
 
   @keyframes descend {
@@ -618,15 +628,6 @@ const BaseShell = styled.div<{ $rounded?: boolean }>`
   height: 100%;
   border-radius: 30px;
   box-shadow: inset 0 0 2.4em #555;
-  -webkit-box-reflect: below
-    0px -webkit-gradient(
-      linear,
-      left top,
-      left bottom,
-      from(transparent),
-      color-stop(50%, transparent),
-      to(rgba(250, 250, 250, 0.3))
-    );
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -637,7 +638,6 @@ const BaseShell = styled.div<{ $rounded?: boolean }>`
 
   ${Screen.SM.MediaQuery} {
     border-radius: ${({ $rounded }) => ($rounded ? "30px" : "0")};
-    -webkit-box-reflect: unset;
   }
 `;
 
