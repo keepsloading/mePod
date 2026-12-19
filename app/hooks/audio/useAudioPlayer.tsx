@@ -831,18 +831,87 @@ export const AudioPlayerProvider = ({ children }: Props) => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [sendYoutubeCommand, startKeepAliveAudio]);
 
-  // Register Media Session API for laptop/OS media keys and Android lockscreen controls
+  // Register Media Session handlers once using refs so pause/play never tears down lockscreen controls
+  const mediaHandlersRef = useRef({
+    togglePlayPause,
+    pause,
+    skipNext,
+    skipPrevious,
+    seekToTime,
+    startKeepAliveAudio,
+  });
+  mediaHandlersRef.current = {
+    togglePlayPause,
+    pause,
+    skipNext,
+    skipPrevious,
+    seekToTime,
+    startKeepAliveAudio,
+  };
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    const ms = navigator.mediaSession;
+    const setHandler = <T extends MediaSessionAction>(
+      action: T,
+      handler: MediaSessionActionHandler | null
+    ) => {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        // Ignore unsupported MediaSession actions
+      }
+    };
+
+    setHandler("play", () => {
+      mediaHandlersRef.current.startKeepAliveAudio();
+      if (!isPlayingRef.current) {
+        void mediaHandlersRef.current.togglePlayPause();
+      }
+    });
+    setHandler("pause", () => void mediaHandlersRef.current.pause());
+    setHandler("stop", () => void mediaHandlersRef.current.pause());
+    setHandler("nexttrack", () => {
+      mediaHandlersRef.current.startKeepAliveAudio();
+      void mediaHandlersRef.current.skipNext();
+    });
+    setHandler("previoustrack", () => {
+      mediaHandlersRef.current.startKeepAliveAudio();
+      void mediaHandlersRef.current.skipPrevious();
+    });
+    setHandler("seekto", (details) => {
+      if (typeof details.seekTime === "number") {
+        void mediaHandlersRef.current.seekToTime(details.seekTime);
+      }
+    });
+    // Clear seekbackward/seekforward so iOS Lock Screen & Control Center show Previous/Next track instead of +/-10s
+    setHandler("seekbackward", null);
+    setHandler("seekforward", null);
+  }, []);
+
+  // Update Media Session metadata only when the active track changes
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) {
       return;
     }
     const ms = navigator.mediaSession;
     if (nowPlayingItem) {
-      const artworkUrl =
+      lastMediaPositionSyncRef.current = 0;
+      const rawArtwork =
         nowPlayingItem.artwork?.url ||
         (typeof window !== "undefined"
           ? `${window.location.origin}/mepod-logo.png`
           : undefined);
+      let artworkUrl = rawArtwork;
+      if (rawArtwork && typeof window !== "undefined") {
+        try {
+          artworkUrl = new URL(rawArtwork, window.location.origin).href;
+        } catch {
+          artworkUrl = rawArtwork;
+        }
+      }
       ms.metadata = new MediaMetadata({
         title: nowPlayingItem.name,
         artist:
@@ -853,7 +922,6 @@ export const AudioPlayerProvider = ({ children }: Props) => {
           ? [{ src: artworkUrl, sizes: "512x512" }]
           : [],
       });
-      ms.playbackState = playbackInfo.isPlaying ? "playing" : "paused";
     } else {
       ms.metadata = null;
       ms.playbackState = "none";
@@ -865,42 +933,21 @@ export const AudioPlayerProvider = ({ children }: Props) => {
         }
       }
     }
-    ms.setActionHandler("play", () => {
-      if (!isPlayingRef.current) {
-        void togglePlayPause();
-      }
-    });
-    ms.setActionHandler("pause", () => void pause());
-    ms.setActionHandler("stop", () => void pause());
-    ms.setActionHandler("nexttrack", () => void skipNext());
-    ms.setActionHandler("previoustrack", () => void skipPrevious());
-    ms.setActionHandler("seekto", (details) => {
-      if (typeof details.seekTime === "number") {
-        void seekToTime(details.seekTime);
-      }
-    });
-    ms.setActionHandler("seekbackward", (details) => {
-      const offset = details.seekOffset ?? 10;
-      void seekToTime(Math.max(0, currentTimeRef.current - offset));
-    });
-    ms.setActionHandler("seekforward", (details) => {
-      const offset = details.seekOffset ?? 10;
-      const dur = durationRef.current;
-      const next =
-        Number.isFinite(dur) && dur > 0
-          ? Math.min(dur, currentTimeRef.current + offset)
-          : currentTimeRef.current + offset;
-      void seekToTime(next);
-    });
-  }, [
-    nowPlayingItem,
-    pause,
-    playbackInfo.isPlaying,
-    seekToTime,
-    skipNext,
-    skipPrevious,
-    togglePlayPause,
-  ]);
+  }, [nowPlayingItem]);
+
+  // Sync Media Session playbackState separately from metadata
+  useEffect(() => {
+    if (
+      typeof navigator === "undefined" ||
+      !("mediaSession" in navigator) ||
+      !nowPlayingItem
+    ) {
+      return;
+    }
+    navigator.mediaSession.playbackState = playbackInfo.isPlaying
+      ? "playing"
+      : "paused";
+  }, [nowPlayingItem, playbackInfo.isPlaying]);
 
   // Keep Android / OS Media Session scrubber position and duration synced
   useEffect(() => {
